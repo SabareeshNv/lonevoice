@@ -1,7 +1,7 @@
 ---
 /** A single post: date block, title, tags, cover, text, then older/newer links. */
 import type { GetStaticPaths } from 'astro';
-import { getImage, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import PhotoViewer from '@/components/PhotoViewer.astro';
 import PosterArt from '@/components/PosterArt.astro';
@@ -52,10 +52,8 @@ const { Content } = await render(post);
 const heading = displayTitle(post);
 const accent = cover ? await coverAccent(cover) : undefined;
 
-// The same 1200×630 crop BaseHead uses for link previews.
-const socialImage = cover
-  ? (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82 })).src
-  : SITE.socialImage;
+// The picture shown when the post is shared: drawn at build time (src/pages/og/[slug].png.ts).
+const socialImage = `/og/${post.id}.png`;
 const schema = [
   postSchema(post, new URL(socialImage, Astro.site).href),
   breadcrumbSchema([
@@ -66,8 +64,8 @@ const schema = [
 const seo = {
   title: heading,
   description: summary(post),
-  image: cover ?? SITE.socialImage,
-  imageAlt: coverAlt,
+  image: socialImage,
+  imageAlt: coverAlt ?? heading,
   type: 'article' as const,
   publishedTime: date,
   modifiedTime: updated,
