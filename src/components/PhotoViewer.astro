@@ -32,10 +32,17 @@ const { Content } = await render(post);
 const { day, month, weekday, year } = dateParts(date);
 const accent = cover ? await coverAccent(cover) : undefined;
 const name = displayTitle(post);
+// A tall picture on a wide screen would be cropped to a thin band, so it is shown whole instead.
+const portrait = Boolean(cover && cover.height > cover.width);
 ---
 
-<section class="viewer" aria-label="Photo" style={accent && accentStyle(accent)} data-pagefind-body data-pagefind-meta={`date:${day} ${month} ${year}`}>
+<section class:list={['viewer', { portrait }]} aria-label="Photo" style={accent && accentStyle(accent)} data-pagefind-body data-pagefind-meta={`date:${day} ${month} ${year}`}>
   <h1 class="visually-hidden" data-pagefind-meta="title">{name}</h1>
+  {
+    cover && portrait && (
+      <Image class="backdrop" src={cover} alt="" width={480} widths={[240, 480]} sizes="30vw" loading="eager" />
+    )
+  }
   {
     cover && (
       <Image
@@ -92,6 +99,11 @@ const name = displayTitle(post);
     max-height: 60rem;
     overflow: hidden;
     background: var(--color-tile);
+  }
+
+  /* A blurred, darkened copy that fills the space beside a tall picture on wide screens. */
+  .backdrop {
+    display: none;
   }
 
   .photo {
@@ -222,6 +234,20 @@ const name = displayTitle(post);
   @media (min-width: 48rem) {
     .viewer {
       height: 82svh;
+    }
+
+    .portrait .backdrop {
+      position: absolute;
+      inset: -3rem;
+      display: block;
+      width: calc(100% + 6rem);
+      height: calc(100% + 6rem);
+      object-fit: cover;
+      filter: blur(2rem) brightness(0.55);
+    }
+
+    .portrait .photo {
+      object-fit: contain;
     }
 
     /* Wide screens: the caption doesn't need the whole width. */

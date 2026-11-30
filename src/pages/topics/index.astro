@@ -2,10 +2,12 @@
 /**
  * Every topic as a Windows Phone tile; the most-used get the biggest tiles. A topic's tile
  * shows the newest cover picture among its posts (a "live tile"), under a wash of the
- * tile's colour; a topic with no pictures keeps the plain coloured tile.
+ * tile's colour. A topic whose posts have no cover uses the generated poster of its newest
+ * titled post; one with only untitled notes keeps the plain coloured tile.
  */
 import { Image } from 'astro:assets';
 import EmptyState from '@/components/EmptyState.astro';
+import PosterArt from '@/components/PosterArt.astro';
 import PageIntro from '@/components/PageIntro.astro';
 import Sidebar from '@/components/Sidebar.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -13,6 +15,14 @@ import { getTopics, tagUrl } from '@/lib/posts';
 
 const topics = await getTopics();
 const count = (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`;
+
+/** The picture for a topic's tile: its newest cover, else the poster of its newest titled post, else none. */
+function tilePicture(posts: Awaited<ReturnType<typeof getTopics>>[number]['posts']) {
+  const withCover = posts.find((post) => post.data.cover);
+  if (withCover) return { cover: withCover.data.cover! };
+  const titled = posts.find((post) => post.data.title);
+  return titled ? { poster: titled.id } : undefined;
+}
 ---
 
 <BaseLayout title="Topics" description="Every topic on Lone Voice.">
@@ -29,17 +39,23 @@ const count = (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`;
           class:list={['tile', { wide: i === 0, featured: i === 0, accent: i === 1, deep: i === 2, warm: i === 3 }]}
           style={`--i: ${i}`}
         >
-          <a href={tagUrl(topic.name)} class:list={{ pictured: topic.posts.some((post) => post.data.cover) }}>
+          <a href={tagUrl(topic.name)} class:list={{ pictured: Boolean(tilePicture(topic.posts)) }}>
             {
-              topic.posts.find((post) => post.data.cover)?.data.cover && (
+              'cover' in (tilePicture(topic.posts) ?? {}) ? (
                 <Image
                   class="picture"
-                  src={topic.posts.find((post) => post.data.cover)!.data.cover!}
+                  src={tilePicture(topic.posts)!.cover!}
                   alt=""
                   width={480}
                   widths={[240, 360, 480, 720]}
                   sizes="(min-width: 64rem) 20rem, (min-width: 48rem) 14rem, 50vw"
                 />
+              ) : (
+                tilePicture(topic.posts)?.poster && (
+                  <span class="picture">
+                    <PosterArt seed={tilePicture(topic.posts)!.poster!} />
+                  </span>
+                )
               )
             }
             <span class="count">{count(topic.posts.length)}</span>
