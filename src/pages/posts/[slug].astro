@@ -3,7 +3,9 @@
 import type { GetStaticPaths } from 'astro';
 import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
+import PhotoViewer from '@/components/PhotoViewer.astro';
 import PosterArt from '@/components/PosterArt.astro';
+import PostPager from '@/components/PostPager.astro';
 import PostDate from '@/components/PostDate.astro';
 import LinkCard from '@/components/LinkCard.astro';
 import Prose from '@/components/Prose.astro';
@@ -13,25 +15,37 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { shortDate } from '@/lib/format';
 import { accentStyle, coverAccent } from '@/lib/accent';
 import { COVER_SIZES, COVER_WIDTHS } from '@/lib/images';
-import { displayTitle, editedDate, getPosts, postUrl, summary, type Post } from '@/lib/posts';
+import { displayTitle, editedDate, getPosts, isPhoto, postUrl, summary, type Post } from '@/lib/posts';
 import { breadcrumbSchema, postSchema } from '@/lib/seo';
 import { SITE } from '@/site.config';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, newer: posts[i - 1], older: posts[i + 1] },
-  }));
+  // Photo posts open in the full-screen viewer, which steps between photo posts only.
+  const photos = posts.filter(isPhoto);
+  return posts.map((post, i) => {
+    const n = photos.indexOf(post);
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        newer: posts[i - 1],
+        older: posts[i + 1],
+        photo: n < 0 ? undefined : { position: n + 1, total: photos.length, newer: photos[n - 1], older: photos[n + 1] },
+      },
+    };
+  });
 }) satisfies GetStaticPaths;
 
 interface Props {
   post: Post;
   newer?: Post;
   older?: Post;
+  /** Set for a photo post: where it comes among the photo posts, and its neighbours. */
+  photo?: { position: number; total: number; newer?: Post; older?: Post };
 }
 
-const { post, newer, older } = Astro.props;
+const { post, newer, older, photo } = Astro.props;
 const { title, cover, coverAlt, tags, date, link, linkTitle } = post.data;
 const updated = editedDate(post); // only a real edit, never a date that merely equals the post's own
 const { Content } = await render(post);
@@ -49,19 +63,29 @@ const schema = [
     [heading, postUrl(post)],
   ]),
 ];
+const seo = {
+  title: heading,
+  description: summary(post),
+  image: cover ?? SITE.socialImage,
+  imageAlt: coverAlt,
+  type: 'article' as const,
+  publishedTime: date,
+  modifiedTime: updated,
+  tags,
+  schema,
+};
 ---
 
-<BaseLayout
-  title={heading}
-  description={summary(post)}
-  image={cover ?? SITE.socialImage}
-  imageAlt={coverAlt}
-  type="article"
-  publishedTime={date}
-  modifiedTime={updated}
-  tags={tags}
-  schema={schema}
->
+{
+  photo && cover ? (
+    <BaseLayout {...seo} bare>
+      <PhotoViewer post={post} position={photo.position} total={photo.total} newer={photo.newer} older={photo.older} />
+      <div class="container">
+        <PostPager older={older} newer={newer} />
+      </div>
+    </BaseLayout>
+  ) : (
+<BaseLayout {...seo}>
   <article class="article" style={accent && accentStyle(accent)} data-pagefind-body data-pagefind-meta={`date:${shortDate(date)}`}>
     <div data-pagefind-ignore>
       <PostDate date={date} />
@@ -113,28 +137,13 @@ const schema = [
         )
       }
 
-      <nav class="pager" aria-label="More posts" data-pagefind-ignore>
-        {
-          older && (
-            <a class="older" href={postUrl(older)}>
-              <span class="label">← older · {shortDate(older.data.date)}</span>
-              <span class="name">{displayTitle(older)}</span>
-            </a>
-          )
-        }
-        {
-          newer && (
-            <a class="newer" href={postUrl(newer)}>
-              <span class="label">newer · {shortDate(newer.data.date)} →</span>
-              <span class="name">{displayTitle(newer)}</span>
-            </a>
-          )
-        }
-      </nav>
+      <PostPager older={older} newer={newer} />
     </div>
   </article>
   <Sidebar slot="sidebar" />
 </BaseLayout>
+  )
+}
 
 <style>
   .body {
@@ -182,46 +191,6 @@ const schema = [
   .cover :global(.poster) {
     aspect-ratio: var(--ratio-card);
     height: auto;
-  }
-
-  .pager {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--space-m);
-    margin-block-start: var(--space-xl);
-    padding-block-start: var(--space-l);
-    border-top: var(--border-thin);
-  }
-
-  /* Two tiles with the neighbouring post's title, like the topics tiles. */
-  .pager a {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-    padding: var(--space-m) 1.375rem;
-    background: var(--color-tile);
-  }
-
-  .pager a:hover {
-    text-decoration: none;
-    outline: 2px solid var(--color-accent-text);
-    outline-offset: -2px;
-  }
-
-  .newer {
-    grid-column: -2;
-    text-align: end;
-  }
-
-  .label {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
-
-  .name {
-    font-size: var(--text-xl);
-    font-weight: var(--weight-bold);
-    line-height: 1.35;
   }
 
   @media (min-width: 48rem) {

@@ -1,0 +1,232 @@
+---
+/**
+ * A photo post as a full-screen player, like the Zune "now playing" screen: the picture
+ * fills the width, with a thin bar along the bottom. Tapping the bar opens the caption,
+ * tags and share buttons over the picture; round buttons step to the neighbouring photos.
+ * The bar is a native <details>, so it works without any script.
+ */
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { accentStyle, coverAccent } from '@/lib/accent';
+import { dateParts } from '@/lib/format';
+import { displayTitle, postUrl, type Post } from '@/lib/posts';
+import Icon from './Icon.astro';
+import LinkCard from './LinkCard.astro';
+import RoundButton from './RoundButton.astro';
+import ShareLinks from './ShareLinks.astro';
+import TagList from './TagList.astro';
+
+interface Props {
+  post: Post;
+  /** Where this photo comes in the run of photo posts, newest first, and how many there are. */
+  position: number;
+  total: number;
+  /** The neighbouring photo posts. */
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, position, total, newer, older } = Astro.props;
+const { cover, coverAlt, tags, date, link, linkTitle } = post.data;
+const { Content } = await render(post);
+const { day, month, weekday, year } = dateParts(date);
+const accent = cover ? await coverAccent(cover) : undefined;
+const name = displayTitle(post);
+---
+
+<section class="viewer" aria-label="Photo" style={accent && accentStyle(accent)} data-pagefind-body data-pagefind-meta={`date:${day} ${month} ${year}`}>
+  <h1 class="visually-hidden" data-pagefind-meta="title">{name}</h1>
+  {
+    cover && (
+      <Image
+        class="photo"
+        src={cover}
+        alt={coverAlt ?? ''}
+        width={1920}
+        widths={[720, 1080, 1440, 1920, 2560]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    )
+  }
+
+  <div class="chrome">
+    <div class="container">
+      {
+        total > 1 && (
+          <nav class="steps" aria-label="Photos" data-pagefind-ignore>
+            <p class="count">
+              {position} <span>/ {total}</span>
+            </p>
+            {newer && <RoundButton href={postUrl(newer)} icon="arrow-left" label="Newer photo" />}
+            {older && <RoundButton href={postUrl(older)} icon="arrow-right" label="Older photo" />}
+          </nav>
+        )
+      }
+
+      <details class="sheet">
+        <summary class="bar">
+          <span class="meta">
+            <span class="date">{day} {month} {year} · <span class="weekday">{weekday}</span></span>
+            <span class="name">{name}</span>
+          </span>
+          <span class="chevron" aria-hidden="true"><Icon name="arrow-down" size={20} /></span>
+        </summary>
+        <div class="panel">
+          <div class="text"><Content /></div>
+          {tags.length > 0 && <div data-pagefind-ignore><TagList tags={tags} /></div>}
+          {link && <LinkCard url={link} title={linkTitle} />}
+          <div class="share" data-pagefind-ignore><ShareLinks /></div>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+  .viewer {
+    position: relative;
+    height: 78svh;
+    min-height: 30rem;
+    max-height: 60rem;
+    overflow: hidden;
+    background: var(--color-tile);
+  }
+
+  .photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* A fade behind the bar: black, or a very dark shade of the picture's own colour. */
+  .chrome {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    padding-block-start: var(--space-2xl);
+    background: linear-gradient(to top, rgb(var(--cover-tint, 0 0 0) / 0.94) 0%, rgb(var(--cover-tint, 0 0 0) / 0.72) 55%, transparent 100%);
+  }
+
+  .steps {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-s);
+    padding-block-end: var(--space-2xs);
+  }
+
+  .count {
+    margin: 0 var(--space-2xs) 0 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-body);
+  }
+
+  .count span {
+    color: var(--color-muted);
+  }
+
+  /* The thin bar: date and a short line of the caption; the whole bar is the button. */
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: var(--size-touch);
+    padding-block: var(--space-xs) var(--space-s);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .bar::-webkit-details-marker {
+    display: none;
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 0;
+  }
+
+  .date {
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-body);
+  }
+
+  .weekday {
+    color: var(--color-orange);
+  }
+
+  .name {
+    overflow: hidden;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-light);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-fg);
+  }
+
+  .chevron {
+    display: grid;
+    flex-shrink: 0;
+    width: var(--size-touch);
+    height: var(--size-touch);
+    place-items: center;
+    border: 2px solid var(--color-fg);
+    border-radius: 50%;
+    color: var(--color-fg);
+    transition: transform 0.2s;
+  }
+
+  .sheet[open] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .bar:focus-visible {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 2px;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    max-height: 48svh;
+    padding-block: var(--space-xs) var(--space-l);
+    overflow-y: auto;
+    font-size: var(--text-l);
+    line-height: var(--leading-loose);
+    color: var(--color-body);
+  }
+
+  .text :global(p + p) {
+    margin-block-start: var(--space-s);
+  }
+
+  .text :global(a:not([class])) {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  @media (min-width: 48rem) {
+    .viewer {
+      height: 82svh;
+    }
+
+    /* Wide screens: the caption doesn't need the whole width. */
+    .panel {
+      max-width: var(--width-main);
+    }
+  }
+</style>

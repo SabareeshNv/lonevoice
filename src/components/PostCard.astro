@@ -60,7 +60,7 @@ const accent = cover ? await coverAccent(cover) : undefined;
         </div>
       ) : photo && cover ? (
         <>
-          <a class="photo" href={url} data-cover>
+          <a class="photo" href={url}>
             <Image src={cover} alt={coverAlt ?? ''} width={1280} widths={COVER_WIDTHS} sizes={COVER_SIZES} {...loadNow} />
           </a>
           <div class="caption">{Content && <Content />}</div>

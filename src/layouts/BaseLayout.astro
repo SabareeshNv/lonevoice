@@ -4,6 +4,8 @@
  *
  * Content goes in the default slot. Pass a `sidebar` slot to get the
  * two-column layout on large screens; without it the page is one column.
+ * `bare` leaves out the page margins and the sidebar, for a page whose content runs
+ * edge to edge (the photo viewer).
  */
 import BaseHead, { type SeoProps } from '@/components/BaseHead.astro';
 import CoverFlight from '@/components/CoverFlight.astro';
@@ -16,10 +18,12 @@ interface Props extends SeoProps {
   header?: 'home' | 'page';
   /** Moves the sidebar up or down so its first line lines up with the page's (a CSS length). */
   sidebarOffset?: string;
+  /** The content runs edge to edge: no page margins and no sidebar. */
+  bare?: boolean;
 }
 
-const { header = 'page', sidebarOffset, ...seo } = Astro.props;
-const hasSidebar = Astro.slots.has('sidebar');
+const { header = 'page', sidebarOffset, bare = false, ...seo } = Astro.props;
+const hasSidebar = !bare && Astro.slots.has('sidebar');
 ---
 
 <!doctype html>
@@ -30,6 +34,12 @@ const hasSidebar = Astro.slots.has('sidebar');
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
     <SiteHeader variant={header} search={hasSidebar ? 'mobile' : 'always'} />
+    {
+      bare ? (
+        <main id="content" class="main-bare" transition:name="main" transition:animate={pageAnimation}>
+          <slot />
+        </main>
+      ) : (
     <div class:list={['container', 'layout', { 'with-sidebar': hasSidebar }]}>
       <main id="content" class="main" transition:name="main" transition:animate={pageAnimation}>
         <slot />
@@ -48,6 +58,8 @@ const hasSidebar = Astro.slots.has('sidebar');
         )
       }
     </div>
+      )
+    }
     <SiteFooter />
     <CoverFlight />
   </body>
@@ -71,6 +83,11 @@ const hasSidebar = Astro.slots.has('sidebar');
 
   .layout {
     padding-block-start: var(--space-header);
+  }
+
+  /* An edge-to-edge page starts right under the header. */
+  .main-bare {
+    padding-block-start: var(--space-s);
   }
 
   .main {
