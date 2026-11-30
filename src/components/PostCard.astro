@@ -12,6 +12,7 @@ import { COVER_SIZES, COVER_WIDTHS } from '@/lib/images';
 import { isPhoto, postUrl, summary, type Post } from '@/lib/posts';
 import Icon from './Icon.astro';
 import LinkCard from './LinkCard.astro';
+import PosterArt from './PosterArt.astro';
 import PostDate from './PostDate.astro';
 import TagList from './TagList.astro';
 
@@ -35,19 +36,24 @@ const { Content } = !title ? await render(post) : { Content: null };
   <div class="body">
     {
       title ? (
-        <div class:list={['titled', { 'has-thumb': cover }]}>
+        <div class="titled has-thumb">
           <h2 class="title">
             <a class="tap" href={url}>{title}</a>
           </h2>
           <p class="summary">{summary(post)}</p>
-          {cover && (
-            <a class="thumb" href={url} tabindex="-1" aria-hidden="true" data-cover>
-              <Image src={cover} alt="" width={1280} widths={COVER_WIDTHS} sizes={COVER_SIZES} {...loadNow} />
-              <span class="scrim" aria-hidden="true">
-                <span class="scrim-text">{title}</span>
-              </span>
-            </a>
-          )}
+          {/* A post with no picture gets a generated one, so every titled post is an image card. */}
+          <a class="thumb" href={url} tabindex="-1" aria-hidden="true" data-cover>
+            {
+              cover ? (
+                <Image src={cover} alt="" width={1280} widths={COVER_WIDTHS} sizes={COVER_SIZES} {...loadNow} />
+              ) : (
+                <PosterArt seed={post.id} />
+              )
+            }
+            <span class="scrim" aria-hidden="true">
+              <span class="scrim-text">{title}</span>
+            </span>
+          </a>
         </div>
       ) : photo && cover ? (
         <>

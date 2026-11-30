@@ -3,6 +3,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
+import PosterArt from '@/components/PosterArt.astro';
 import PostDate from '@/components/PostDate.astro';
 import LinkCard from '@/components/LinkCard.astro';
 import Prose from '@/components/Prose.astro';
@@ -86,10 +87,17 @@ const schema = [
         <div data-pagefind-ignore><TagList tags={tags} /></div>
       </header>
       {
-        cover && (
+        cover ? (
           <div class="cover" data-cover data-post-id={post.id}>
             <Image src={cover} alt={coverAlt ?? ''} width={1280} widths={COVER_WIDTHS} sizes={COVER_SIZES} loading="eager" />
           </div>
+        ) : (
+          title && (
+            // The generated picture the timeline card shows, so the card's picture travels here too.
+            <div class="cover" data-cover data-post-id={post.id}>
+              <PosterArt seed={post.id} />
+            </div>
+          )
         )
       }
       <Prose><Content /></Prose>
@@ -159,6 +167,11 @@ const schema = [
     width: 100%;
     aspect-ratio: var(--ratio-card);
     object-fit: cover;
+  }
+
+  .cover :global(.poster) {
+    aspect-ratio: var(--ratio-card);
+    height: auto;
   }
 
   .pager {
