@@ -92,6 +92,8 @@
   --text-date-day: 2.5rem; /* 40 — the day number */
   --space-post-gutter: var(--space-l); /* between divider and post text */
   --ratio-card: 16 / 10; /* shape of a post's cover, with its title inside: phones and tablets */
+  --ratio-hero: 4 / 5; /* the homepage's top picture: tall on phones, wide from tablets up */
+  --text-hero: 2rem; /* 32 — the homepage's top title */
   --text-side-heading: var(--text-3xl); /* sidebar headings: search, pinned */
   --text-side-tile: var(--text-2xl); /* intro tile text, pinned title */
   --size-side-tile: 12.5rem; /* 200 — intro tile height */
@@ -117,6 +119,8 @@
     --text-side-heading: 1.625rem; /* 26 */
     --text-side-tile: 1.25rem; /* 20 */
     --size-side-tile: 10rem; /* 160 */
+    --ratio-hero: 16 / 9;
+    --text-hero: 2.5rem; /* 40 */
   }
 }
 
@@ -132,5 +136,6 @@
     --text-side-heading: var(--text-3xl); /* 30 */
     --text-side-tile: var(--text-2xl); /* 24 */
     --size-side-tile: 12.5rem; /* 200 */
+    --text-hero: 3rem; /* 48 */
   }
 }

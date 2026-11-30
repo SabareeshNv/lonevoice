@@ -4,6 +4,7 @@
  * rest are /page/2/, /page/3/… (see src/pages/index.astro and src/pages/page/[page].astro).
  */
 import EmptyState from '@/components/EmptyState.astro';
+import HeroPost from '@/components/HeroPost.astro';
 import Pagination from '@/components/Pagination.astro';
 import Sidebar from '@/components/Sidebar.astro';
 import Timeline from '@/components/Timeline.astro';
@@ -20,12 +21,17 @@ interface Props {
 const { page } = Astro.props;
 const first = page.currentPage === 1;
 const title = first ? undefined : `Page ${page.currentPage} of ${page.lastPage}`;
+// The newest post is the hero at the top of the homepage if it has a picture; the rest follow as cards.
+const newest = page.data[0];
+const hero = page.currentPage === 1 && newest?.data.cover ? newest : undefined;
+const rest = hero ? page.data.slice(1) : page.data;
 const description = first ? SITE.description : `Older posts on ${SITE.title}, page ${page.currentPage}.`;
 ---
 
 <BaseLayout title={title} description={description} header="home" schema={first ? [websiteSchema()] : []}>
   <h2 class="visually-hidden">Latest posts</h2>
-  {page.data.length ? <Timeline posts={page.data} eagerFirst /> : <EmptyState>nothing written here yet.</EmptyState>}
+  {hero && <HeroPost post={hero} />}
+  {rest.length ? <Timeline posts={rest} eagerFirst={!hero} /> : !hero && <EmptyState>nothing written here yet.</EmptyState>}
   <Pagination page={page} />
   <Sidebar slot="sidebar" showIntro={page.currentPage === 1} />
 </BaseLayout>
