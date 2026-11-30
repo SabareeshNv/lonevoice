@@ -11,6 +11,7 @@ import Sidebar from '@/components/Sidebar.astro';
 import TagList from '@/components/TagList.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { shortDate } from '@/lib/format';
+import { accentStyle, coverAccent } from '@/lib/accent';
 import { COVER_SIZES, COVER_WIDTHS } from '@/lib/images';
 import { displayTitle, editedDate, getPosts, postUrl, summary, type Post } from '@/lib/posts';
 import { breadcrumbSchema, postSchema } from '@/lib/seo';
@@ -35,6 +36,7 @@ const { title, cover, coverAlt, tags, date, link, linkTitle } = post.data;
 const updated = editedDate(post); // only a real edit, never a date that merely equals the post's own
 const { Content } = await render(post);
 const heading = displayTitle(post);
+const accent = cover ? await coverAccent(cover) : undefined;
 
 // The same 1200×630 crop BaseHead uses for link previews.
 const socialImage = cover
@@ -60,12 +62,14 @@ const schema = [
   tags={tags}
   schema={schema}
 >
-  <article class="article" data-pagefind-body data-pagefind-meta={`date:${shortDate(date)}`}>
+  <article class="article" style={accent && accentStyle(accent)} data-pagefind-body data-pagefind-meta={`date:${shortDate(date)}`}>
     <div data-pagefind-ignore>
       <PostDate date={date} />
     </div>
     <div class="body">
       <header class="head">
+        {/* A short rule in the picture's colour above the title: the page's one touch of it. */}
+        {accent && <span class="rule" aria-hidden="true" />}
         {
           title ? (
             <h1 class="title" data-pagefind-meta="title">
@@ -150,6 +154,12 @@ const schema = [
     font-size: var(--text-article-title);
     font-weight: var(--weight-bold);
     letter-spacing: -0.02em;
+  }
+
+  .rule {
+    width: 3rem;
+    height: 3px;
+    background: var(--cover-accent, var(--color-accent));
   }
 
   .updated {
