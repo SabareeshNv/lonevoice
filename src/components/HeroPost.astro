@@ -37,12 +37,15 @@ const accent = cover ? await coverAccent(cover) : undefined;
     )
   }
   <div class="text">
-    <p class="date">{day} {month} {year} · <span class="weekday">{weekday}</span></p>
     <h2 class="title">
       <a class="stretched" href={postUrl(post)}>{displayTitle(post)}</a>
     </h2>
     {title && <p class="summary">{summary(post)}</p>}
-    <p class="more" aria-hidden="true">{title ? 'continue reading' : 'view photo'} <Icon name="arrow-right" size={16} /></p>
+    {/* The small text sits in the darkest part of the fade, so it stays readable over any picture. */}
+    <div class="foot">
+      <p class="date">{day} {month} {year} · <span class="weekday">{weekday}</span></p>
+      <p class="more" aria-hidden="true">{title ? 'continue reading' : 'view photo'} <Icon name="arrow-right" size={16} /></p>
+    </div>
   </div>
 </section>
 
@@ -118,11 +121,20 @@ const accent = cover ? await coverAccent(cover) : undefined;
     color: var(--color-body);
   }
 
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    margin-block-start: var(--space-s);
+  }
+
   .more {
     display: flex;
     align-items: center;
     gap: var(--space-2xs);
-    margin: var(--space-s) 0 0;
+    margin: 0;
     font-size: var(--text-s);
     font-weight: var(--weight-bold);
     color: var(--color-fg);

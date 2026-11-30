@@ -1,5 +1,10 @@
 ---
-/** Every topic as a Windows Phone tile; the most-used get the biggest tiles. */
+/**
+ * Every topic as a Windows Phone tile; the most-used get the biggest tiles. A topic's tile
+ * shows the newest cover picture among its posts (a "live tile"), under a wash of the
+ * tile's colour; a topic with no pictures keeps the plain coloured tile.
+ */
+import { Image } from 'astro:assets';
 import EmptyState from '@/components/EmptyState.astro';
 import PageIntro from '@/components/PageIntro.astro';
 import Sidebar from '@/components/Sidebar.astro';
@@ -24,7 +29,19 @@ const count = (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`;
           class:list={['tile', { wide: i === 0, featured: i === 0, accent: i === 1, deep: i === 2, warm: i === 3 }]}
           style={`--i: ${i}`}
         >
-          <a href={tagUrl(topic.name)}>
+          <a href={tagUrl(topic.name)} class:list={{ pictured: topic.posts.some((post) => post.data.cover) }}>
+            {
+              topic.posts.find((post) => post.data.cover)?.data.cover && (
+                <Image
+                  class="picture"
+                  src={topic.posts.find((post) => post.data.cover)!.data.cover!}
+                  alt=""
+                  width={480}
+                  widths={[240, 360, 480, 720]}
+                  sizes="(min-width: 64rem) 20rem, (min-width: 48rem) 14rem, 50vw"
+                />
+              )
+            }
             <span class="count">{count(topic.posts.length)}</span>
             <span class="name">#{topic.name}</span>
           </a>
@@ -46,13 +63,85 @@ const count = (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`;
     list-style: none;
   }
 
+  /* Each tile's colour, kept in one place so a picture can sit under a wash of it. */
+  .tile {
+    --tile-bg: var(--color-tile);
+    --tile-wash: 0.5;
+  }
+
+  .featured {
+    --tile-bg: var(--gradient-zune);
+    --tile-wash: 0.62;
+  }
+
+  .accent {
+    --tile-bg: var(--color-accent);
+    --tile-wash: 0.64;
+  }
+
+  .deep {
+    --tile-bg: var(--color-accent-deep);
+    --tile-wash: 0.66;
+  }
+
+  .warm {
+    --tile-bg: var(--color-tile-warm);
+    --tile-wash: 0.66;
+  }
+
   .tile a {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     height: 7.5rem;
     padding: var(--space-s);
+    overflow: hidden;
+    background: var(--tile-bg);
+  }
+
+  /* A tile with a picture: the picture, the tile's colour over it, then a fade for the text. */
+  .pictured {
     background: var(--color-tile);
+  }
+
+  .picture {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pictured::before,
+  .pictured::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .pictured::before {
+    z-index: -2;
+    background: var(--tile-bg);
+    opacity: var(--tile-wash);
+  }
+
+  .pictured::after {
+    z-index: -1;
+    /* A fade at the bottom for the name and one at the top for the count, over any picture. */
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 45%),
+      linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 75%);
+  }
+
+  .pictured .count {
+    color: var(--color-fg);
+  }
+
+  .pictured .name {
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.4);
   }
 
   .tile a:hover {
@@ -65,23 +154,10 @@ const count = (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`;
     grid-column: span 2;
   }
 
-  .featured a {
-    background: var(--gradient-zune);
-    color: var(--color-on-accent);
-  }
-
-  .accent a {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  .deep a {
-    background: var(--color-accent-deep);
-    color: var(--color-on-accent);
-  }
-
+  .featured a,
+  .accent a,
+  .deep a,
   .warm a {
-    background: var(--color-tile-warm);
     color: var(--color-on-accent);
   }
 
