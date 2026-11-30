@@ -1,4 +1,51 @@
+# Sample books for the mock-content branch (some invented, for previewing the design).
 - title: Musafir Cafe
   author: Divya Prakash Dubey
   year: 2026
   cover: ../assets/books/musafir-cafe.jpg
+  note: |
+    Light, quick and kinder than I expected. I finished it in two evenings and then went back to reread the first chapter.
+- title: The Salt Road
+  author: Amara Vellore
+  year: 2026
+  cover: ../assets/books/mock-salt-road.jpg
+  note: |
+    A long walk across a dry country, told in short chapters.
+
+    I read it slowly on purpose, one chapter a night, and it is the book that made me try slow reading.
+- title: The Mirror Of Infinite Endings
+  author: Stephanie Garber
+  year: 2026
+  cover: ../assets/books/the-mirror-of-infinite-endings.jpg
+- title: "Ikigai: The Japanese Secret to a Long and Happy Life"
+  author: Héctor García & Francesc Miralles
+  year: 2026
+  cover: ../assets/books/ikigai.jpg
+  note: |
+    A short book that I read in one sitting on a train.
+
+    The idea I keep returning to is that purpose is found by doing, not by thinking about it.
+- title: Letters to a Stranger
+  author: J. R. Haldane
+  year: 2025
+  cover: ../assets/books/mock-letters.jpg
+  note: |
+    One-sided letters to someone who never replies. It sounds sad, and it is, and it is also very funny in places.
+- title: The Quiet Hours
+  author: Mira Okonkwo-Reyes
+  year: 2025
+  cover: ../assets/books/mock-quiet-hours.jpg
+- title: Small Gods of the Everyday
+  author: Tomas Ferreira
+  year: 2025
+- title: A Field Guide to Getting Lost
+  author: Rebecca Solnit-Park
+  year: 2024
+  note: |
+    Not the real one, a different one: shorter, odder and full of maps that do not go anywhere.
+- title: Evenings with the Radio
+  author: Ilse Brandt
+  year: 2024
+- title: The Long Way Round, and Other Reasons to Leave the House
+  author: Noor Haddad
+  year: 2024
