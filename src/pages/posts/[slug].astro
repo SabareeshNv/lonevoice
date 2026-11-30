@@ -177,6 +177,8 @@ const seo = {
   .cover {
     overflow: hidden;
     background: var(--color-tile);
+    /* Phones: the picture runs to the screen edges, past the page margins. */
+    margin-inline: calc(var(--space-gutter) * -1);
   }
 
   /* The same shape as the card's cover, so the picture isn't re-cropped (zoomed) when it moves between the two. */
@@ -192,6 +194,10 @@ const seo = {
   }
 
   @media (min-width: 48rem) {
+    .cover {
+      margin-inline: 0;
+    }
+
     .article {
       display: grid;
       grid-template-columns: var(--size-date-column) minmax(0, 1fr);

@@ -73,6 +73,16 @@ The site can be edited with **Pages CMS**, a free web app, so you can write a po
 
 Saving on the `main` branch publishes the post in about a minute. Use the **Draft** switch for anything unfinished. The same editor has a **Books** list for the books page. Cover pictures should be at least 1600 pixels wide.
 
+## Pictures and media
+
+- **Hero:** if your newest post has a picture, it opens the homepage full width.
+- **Photo posts** (a cover and no title) open as a full-screen photo viewer: tap the thin bar at the bottom to read the caption.
+- **Posts with no picture** get a generated picture made from the angled Zune shapes.
+- **Each cover's main colour** gives a soft tint behind its title.
+- **Topics** show the newest picture from each topic.
+- **Books** sit on a shelf of large covers; each has its own page, with an optional note.
+- **Sharing a post** shows a picture with its title over its cover (or generated picture).
+
 ## Pages
 
 | URL                  | Page                                                   |
