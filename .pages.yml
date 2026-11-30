@@ -128,3 +128,7 @@ content:
         type: image
         options:
           media: books
+      - name: note
+        label: A few words about it
+        type: text
+        description: Optional. Shown on the book's own page, under the title. Leave a blank line between paragraphs.

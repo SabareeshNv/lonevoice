@@ -59,6 +59,8 @@ const books = defineCollection({
       // year i read the book, not the year it was published. I don't care about that.
       year: z.number().int(),
       cover: image().optional(),
+      /** A few words about the book: shown on the book's own page. */
+      note: z.string().optional(),
     }),
 });
 

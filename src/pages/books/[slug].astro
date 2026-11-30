@@ -1,0 +1,142 @@
+---
+/** One book: its cover large, the title, the author, the year it was finished, and a note if there is one. */
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import Sidebar from '@/components/Sidebar.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getBooks, type Book } from '@/lib/books';
+
+export const getStaticPaths = (async () => {
+  const books = await getBooks();
+  return books.map((book) => ({ params: { slug: book.slug }, props: { book } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  book: Book;
+}
+
+const { book } = Astro.props;
+const { title, author, year, cover, note } = book.data;
+const paragraphs = (note ?? '')
+  .split(/\n{2,}/)
+  .map((text) => text.trim())
+  .filter(Boolean);
+const description = paragraphs[0]?.slice(0, 160) ?? `${title} by ${author}, read in ${year}.`;
+---
+
+<BaseLayout title={`${title} by ${author}`} description={description} image={cover} imageAlt={`Cover of ${title}`}>
+  <a class="back tap" href="/books/">← books</a>
+  <article class="book">
+    {
+      cover ? (
+        <Image class="cover" src={cover} alt={`Cover of ${title}`} width={720} height={1080} widths={[360, 540, 720]} sizes="(min-width: 48rem) 15rem, 60vw" loading="eager" />
+      ) : (
+        <span class="cover tile" aria-hidden="true">
+          {[...title.replace(/^(the|a|an)\s+/i, '')][0]?.toUpperCase()}
+        </span>
+      )
+    }
+    <div class="text">
+      <p class="finished">finished {year}</p>
+      <h1 class="title">{title}</h1>
+      <p class="author">{author}</p>
+      {paragraphs.length > 0 && <div class="note">{paragraphs.map((text) => <p>{text}</p>)}</div>}
+    </div>
+  </article>
+  <Sidebar slot="sidebar" />
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    font-size: var(--text-s);
+    font-weight: var(--weight-bold);
+    color: var(--color-fg);
+  }
+
+  .book {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    margin-block-start: var(--space-m);
+  }
+
+  .cover {
+    display: block;
+    width: min(60%, 16rem);
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    background: var(--color-tile);
+  }
+
+  /* No picture: a coloured tile with the title's first letter. */
+  .tile {
+    display: grid;
+    place-items: center;
+    font-size: 6rem;
+    font-weight: var(--weight-light);
+    line-height: 1;
+    color: var(--color-on-accent);
+    background: var(--gradient-zune);
+  }
+
+  .finished {
+    margin: 0;
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--color-orange);
+  }
+
+  .title {
+    margin: var(--space-2xs) 0 0;
+    font-size: var(--text-article-title);
+    font-weight: var(--weight-light);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .author {
+    margin: var(--space-xs) 0 0;
+    font-size: var(--text-xl);
+    color: var(--color-body);
+  }
+
+  .note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    max-width: 38rem;
+    margin-block-start: var(--space-l);
+    font-size: var(--text-l);
+    line-height: var(--leading-loose);
+    color: var(--color-body);
+  }
+
+  .note p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 48rem) {
+    .book {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--space-l);
+    }
+
+    .cover {
+      flex: 0 0 13rem;
+      width: 13rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .cover {
+      flex-basis: 15rem;
+      width: 15rem;
+    }
+  }
+</style>

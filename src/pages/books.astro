@@ -1,5 +1,8 @@
 ---
-/** Books I've read, by the year I finished them: a grid of covers with title and author. */
+/**
+ * Books I've read, by the year I finished them: a shelf of large covers with title and
+ * author. Each book links to its own page (/books/<slug>/).
+ */
 import { Image } from 'astro:assets';
 import PageIntro from '@/components/PageIntro.astro';
 import Sidebar from '@/components/Sidebar.astro';
@@ -19,17 +22,19 @@ const lede = `${total} ${total === 1 ? 'book' : 'books'} read, by the year I fin
       years.map(({ year, books }, i) => (
         <YearSection year={year} past={i > 0}>
           <ul class="books">
-            {books.map(({ data }, n) => (
+            {books.map(({ data, slug }, n) => (
               <li class="book">
-                {data.cover ? (
-                  <Image class="cover" src={data.cover} alt="" width={360} height={540} widths={[180, 270, 360]} sizes="(min-width: 64rem) 11rem, (min-width: 48rem) 9rem, 45vw" />
-                ) : (
-                  <span class:list={['cover', 'tile', `tile-${n % 3}`]} aria-hidden="true">
-                    {[...data.title.replace(/^(the|a|an)\s+/i, '')][0]?.toUpperCase()}
-                  </span>
-                )}
-                <p class="title">{data.title}</p>
-                <p class="author">{data.author}</p>
+                <a href={`/books/${slug}/`}>
+                  {data.cover ? (
+                    <Image class="cover" src={data.cover} alt="" width={540} height={810} widths={[270, 360, 540, 720]} sizes="(min-width: 64rem) 14rem, (min-width: 48rem) 11rem, 45vw" />
+                  ) : (
+                    <span class:list={['cover', 'tile', `tile-${n % 3}`]} aria-hidden="true">
+                      {[...data.title.replace(/^(the|a|an)\s+/i, '')][0]?.toUpperCase()}
+                    </span>
+                  )}
+                  <span class="title">{data.title}</span>
+                  <span class="author">{data.author}</span>
+                </a>
               </li>
             ))}
           </ul>
@@ -52,6 +57,19 @@ const lede = `${total} ${total === 1 ? 'book' : 'books'} read, by the year I fin
     margin-block-start: var(--space-m);
     padding: 0;
     list-style: none;
+  }
+
+  .book a {
+    display: block;
+  }
+
+  .book a:hover {
+    text-decoration: none;
+  }
+
+  .book a:hover .cover {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: -2px;
   }
 
   .cover {
@@ -83,7 +101,8 @@ const lede = `${total} ${total === 1 ? 'book' : 'books'} read, by the year I fin
   }
 
   .title {
-    margin-block-start: var(--space-2xs);
+    display: block;
+    margin-block-start: var(--space-xs);
     font-size: var(--text-m);
     font-weight: var(--weight-bold);
     line-height: 1.3;
@@ -91,6 +110,7 @@ const lede = `${total} ${total === 1 ? 'book' : 'books'} read, by the year I fin
   }
 
   .author {
+    display: block;
     margin-block-start: 0.125rem;
     font-size: var(--text-s);
     color: var(--color-muted);
@@ -116,10 +136,7 @@ const lede = `${total} ${total === 1 ? 'book' : 'books'} read, by the year I fin
 
   /* Desktop: four a row beside the full sidebar. */
   @media (min-width: 64rem) {
-    .books {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
+    /* Three, not four: the covers are the point of this page, so they're big. */
     .tile {
       font-size: 5.5rem;
     }
