@@ -1,13 +1,15 @@
 ---
 /**
  * The page header: the site's name, the round search button and the pivot menu, in
- * front of the giant faint panorama word that names the page ("lone voice" on the
- * homepage, "posts" on a post…). The homepage also shows the tagline and a small
- * gradient mark under the menu. Never animated between pages.
+ * front of the giant panorama word that names the page ("lone voice" on the homepage,
+ * "posts" on a post…). The word glows softly pink to orange, and the Zune shapes sweep
+ * in behind it from the right (larger on the homepage). The homepage also shows the
+ * tagline. Never animated between pages.
  */
 import { SITE } from '@/site.config';
 import RoundButton from '../ui/RoundButton.astro';
 import PivotNav from './PivotNav.astro';
+import ZuneShapes from './ZuneShapes.astro';
 
 interface Props {
   variant?: 'home' | 'page';
@@ -23,9 +25,10 @@ const onSearch = Astro.url.pathname.startsWith('/search');
 
 {/* overflow-x-clip: the giant word runs off the right edge without making the page scroll sideways. */}
 <header class="relative overflow-x-clip">
+  <ZuneShapes size={home ? 'large' : 'small'} />
   <p
     class:list={[
-      'panorama-drift pointer-events-none absolute -left-2 text-panorama leading-none font-thin tracking-display whitespace-nowrap text-ghost select-none md:left-[calc(var(--spacing-gutter)-0.06em)] xl:left-12',
+      'panorama-drift pointer-events-none absolute -left-2 bg-[linear-gradient(100deg,#d6006f_10%,#ff6a00_70%)] bg-clip-text text-panorama leading-none font-thin tracking-display whitespace-nowrap text-transparent opacity-26 select-none md:left-[calc(var(--spacing-gutter)-0.06em)] xl:left-12',
       home ? 'top-16 md:top-14 xl:top-10' : 'top-8 md:top-6 xl:top-2',
     ]}
     aria-hidden="true"
@@ -45,11 +48,8 @@ const onSearch = Astro.url.pathname.startsWith('/search');
 
     {home ? (
       <div class="mt-(--text-panorama) lg:mt-[calc(var(--text-panorama)*0.7)] lg:flex lg:items-end lg:justify-between lg:gap-8 xl:mt-[calc(var(--text-panorama)*0.6)]">
-        <p class="text-lede text-muted lg:order-last lg:mb-5">{SITE.tagline}</p>
-        <div class="mt-4 lg:mt-0">
-          <PivotNav />
-          <div class="bg-mark h-0.75 w-10 xl:w-14" aria-hidden="true" />
-        </div>
+        <p class="text-lede text-body text-shadow-[0_1px_12px_rgb(0_0_0/0.8)] lg:order-last lg:mb-5">{SITE.tagline}</p>
+        <PivotNav class="mt-4 lg:mt-0" />
       </div>
     ) : (
       <PivotNav class="mt-[calc(var(--text-panorama)*0.5)] xl:mt-[calc(var(--text-panorama)*0.42)]" />

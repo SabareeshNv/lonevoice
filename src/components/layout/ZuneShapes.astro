@@ -1,0 +1,47 @@
+---
+/**
+ * The pink-to-orange angled Zune shapes behind the header, sweeping in from the right.
+ * Two fades keep the text readable: one from the left (the name and menu stay on black)
+ * and one along the bottom (so the shapes melt into the page below the header).
+ *
+ * Homepage: large shapes. Other pages: smaller ones; on phones they sit beside the name.
+ */
+interface Props {
+  size?: 'large' | 'small';
+}
+
+const { size = 'small' } = Astro.props;
+const large = size === 'large';
+// Each page's gradients need their own ids (the header is replaced on every page change).
+const id = `zune-${size}`;
+---
+
+<div class="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+  <svg
+    class:list={[
+      'absolute',
+      large
+        ? '-top-3 -right-20 h-60 w-96 md:-top-14 md:-right-32 md:h-[30rem] md:w-[60rem] xl:-top-16 xl:h-[38rem] xl:w-[76rem]'
+        : '-top-3 -right-8 h-25 w-44 md:-top-14 md:-right-32 md:h-[26rem] md:w-[60rem]',
+    ]}
+    viewBox="0 0 760 560"
+    preserveAspectRatio="none"
+  >
+    <defs>
+      <linearGradient id={`${id}-a`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e6007e"></stop>
+        <stop offset="1" stop-color="#ff6a00"></stop>
+      </linearGradient>
+      <linearGradient id={`${id}-b`} x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ff6a00"></stop>
+        <stop offset="1" stop-color="#b0005a"></stop>
+      </linearGradient>
+    </defs>
+    <polygon points="760,0 520,0 300,560 560,560" fill={`url(#${id}-a)`} opacity="0.85"></polygon>
+    <polygon points="760,60 600,0 380,420 700,560 760,560" fill={`url(#${id}-b)`} opacity="0.55"></polygon>
+    <polygon points="430,0 330,0 120,560 230,560" fill={`url(#${id}-a)`} opacity="0.28"></polygon>
+    <polygon points="640,140 760,120 760,380 540,520" fill={`url(#${id}-a)`} opacity="0.45"></polygon>
+  </svg>
+  <div class="absolute inset-0 bg-[linear-gradient(90deg,var(--color-bg)_35%,transparent_85%)] md:bg-[linear-gradient(90deg,var(--color-bg)_25%,rgb(0_0_0/0.55)_50%,transparent_78%)]"></div>
+  <div class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-bg via-bg/80 to-transparent"></div>
+</div>
