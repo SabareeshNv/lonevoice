@@ -9,10 +9,33 @@ interface Props {
 }
 
 const { size = 'small' } = Astro.props;
+const large = size === 'large';
 ---
 
-<div class:list={['art', size]} aria-hidden="true">
-  <svg viewBox="0 0 760 560" preserveAspectRatio="none">
+<!-- The fade (after:) keeps the left side, and the text in front, on a plain background. -->
+<div
+  class:list={[
+    'pointer-events-none absolute inset-0 overflow-hidden after:absolute after:inset-0 after:bg-[linear-gradient(90deg,var(--color-bg)_35%,transparent_80%)]',
+    large
+      ? 'md:after:bg-[linear-gradient(90deg,var(--color-bg)_6%,transparent_40%)]'
+      : 'md:after:bg-[linear-gradient(90deg,var(--color-bg)_8%,transparent_44%)]',
+  ]}
+  aria-hidden="true"
+>
+  <!--
+    Phones: the shapes sit beside the name, clear of the menu below it.
+    Tablet and desktop: they sweep out from behind the end of the name.
+  -->
+  <svg
+    class:list={[
+      'absolute -top-[0.75rem]',
+      large
+        ? '-right-[5rem] h-[15rem] w-[24rem] md:-top-[4rem] md:-right-[8rem] md:h-[38rem] md:w-[76rem]'
+        : '-right-[2rem] h-[6.25rem] w-[11rem] md:-top-[3.5rem] md:-right-[8rem] md:h-[26rem] md:w-[60rem]',
+    ]}
+    viewBox="0 0 760 560"
+    preserveAspectRatio="none"
+  >
     <defs>
       <linearGradient id={`zune-a-${size}`} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#e6007e"></stop>
@@ -29,60 +52,3 @@ const { size = 'small' } = Astro.props;
     <polygon points="640,140 760,120 760,380 540,520" fill={`url(#zune-a-${size})`} opacity="0.45"></polygon>
   </svg>
 </div>
-
-<style>
-  .art {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  /* The fade that keeps the left side (and the text) on a plain background. */
-  .art::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, var(--color-bg) 35%, transparent 80%);
-  }
-
-  /* Phones: the shapes sit beside the name, clear of the menu below it. */
-  svg {
-    position: absolute;
-    top: -0.75rem;
-    right: -2rem;
-    width: 11rem;
-    height: 6.25rem;
-  }
-
-  .large svg {
-    width: 24rem;
-    height: 15rem;
-    right: -5rem;
-  }
-
-  /* Tablet and desktop: the shapes sweep out from behind the end of the name. */
-  @media (min-width: 48rem) {
-    .small svg {
-      width: 60rem;
-      height: 26rem;
-      top: -3.5rem;
-      right: -8rem;
-    }
-
-    .large svg {
-      width: 76rem;
-      height: 38rem;
-      top: -4rem;
-      right: -8rem;
-    }
-
-    .small::after {
-      background: linear-gradient(90deg, var(--color-bg) 8%, transparent 44%);
-    }
-
-    .large::after {
-      background: linear-gradient(90deg, var(--color-bg) 6%, transparent 40%);
-    }
-  }
-</style>

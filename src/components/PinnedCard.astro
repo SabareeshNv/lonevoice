@@ -12,60 +12,17 @@ const { post } = Astro.props;
 ---
 
 <section aria-labelledby="pinned-heading">
-  <h2 id="pinned-heading" class="heading">pinned</h2>
-  <a class="card" href={postUrl(post)}>
-    <span class="meta">
+  <h2 id="pinned-heading" class="mb-s text-side-heading font-light">pinned</h2>
+  <!-- A light dark tint keeps the small white text readable on the orange end of the gradient. -->
+  <a
+    class="group flex flex-col gap-2xs bg-[linear-gradient(rgb(0_0_0/0.2),rgb(0_0_0/0.2)),var(--gradient-zune)] p-m text-on-accent hover:no-underline"
+    href={postUrl(post)}
+  >
+    <span class="flex items-center gap-2xs text-xs font-semibold tracking-caps uppercase">
       <Icon name="pin" size={14} />
       <time datetime={post.data.date.toISOString()}>{shortDate(post.data.date)}</time>
     </span>
-    <span class="title">{displayTitle(post)}</span>
-    {post.data.title && <span class="summary">{summary(post)}</span>}
+    <span class="text-side-tile leading-[1.25] font-semibold group-hover:underline">{displayTitle(post)}</span>
+    {post.data.title && <span class="text-s leading-[1.55]">{summary(post)}</span>}
   </a>
 </section>
-
-<style>
-  .heading {
-    margin-block-end: var(--spacing-s);
-    font-size: var(--text-side-heading);
-    font-weight: var(--font-weight-light);
-  }
-
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2xs);
-    padding: var(--spacing-m);
-    /* A light dark tint keeps the small white text readable on the orange end of the gradient. */
-    background: linear-gradient(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.2)), var(--gradient-zune);
-    color: var(--color-on-accent);
-  }
-
-  .card:hover {
-    text-decoration: none;
-  }
-
-  .card:hover .title {
-    text-decoration: underline;
-  }
-
-  .meta {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2xs);
-    font-size: var(--text-xs);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
-  }
-
-  .title {
-    font-size: var(--text-side-tile);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.25;
-  }
-
-  .summary {
-    font-size: var(--text-s);
-    line-height: 1.55;
-  }
-</style>

@@ -27,6 +27,14 @@ const iconSize = brands.includes(icon) ? 24 : 18;
 
 // A file (e.g. /rss.xml) isn't a page: let the browser load it normally,
 // without the page-change animations.
+// The circle; it fills with magenta on hover and on the current page.
+const circle = [
+  'grid size-(--size-touch) shrink-0 place-items-center rounded-[50%] border-2 transition-[background-color,color]',
+  current
+    ? 'border-accent bg-accent text-on-accent'
+    : 'border-fg bg-bg group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent',
+];
+
 const isFile = !external && /\.[a-z0-9]+$/i.test(href.split(/[?#]/)[0] ?? '');
 ---
 
@@ -34,65 +42,25 @@ const isFile = !external && /\.[a-z0-9]+$/i.test(href.split(/[?#]/)[0] ?? '');
   share ? (
     // Not a link on purpose: ad blockers (Brave, uBlock…) hide any <a> whose
     // address looks like a share link. The address is built when it's tapped.
-    <button type="button" class="round" data-share={share} aria-label={label}>
-      <span class="circle">
+    <button type="button" class="group inline-flex cursor-pointer items-center gap-xs text-l font-normal hover:no-underline" data-share={share} aria-label={label}>
+      <span class:list={circle}>
         <Icon name={icon} size={iconSize} />
       </span>
     </button>
   ) : (
     <a
       href={href}
-      class:list={['round', { current }]}
+      class="group inline-flex items-center gap-xs text-l font-normal hover:no-underline"
       aria-label={text ? undefined : label}
       aria-current={current ? 'page' : undefined}
       data-astro-reload={isFile ? true : undefined}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
     >
-      <span class="circle">
+      <span class:list={circle}>
         <Icon name={icon} size={iconSize} />
       </span>
-      {text && <span class="text">{text}</span>}
+      {text && <span>{text}</span>}
     </a>
   )
 }
-
-<style>
-  .round {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-xs);
-    font-size: var(--text-l);
-    font-weight: var(--font-weight-normal);
-  }
-
-  .round:hover {
-    text-decoration: none;
-  }
-
-  button.round {
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-
-  .circle {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: var(--size-touch);
-    height: var(--size-touch);
-    border: 2px solid var(--color-fg);
-    border-radius: 50%;
-    background: var(--color-bg);
-    transition: background 0.15s, color 0.15s;
-  }
-
-  .round:hover .circle,
-  .current .circle {
-    border-color: var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-</style>

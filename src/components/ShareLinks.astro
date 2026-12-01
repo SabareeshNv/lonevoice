@@ -23,8 +23,8 @@ const services: { id: string; name: string; icon: IconName }[] = [
 ---
 
 <div class="share" data-site={SITE.url}>
-  <p class="label" id="share-label">share</p>
-  <ul aria-labelledby="share-label">
+  <p class="mb-xs text-l font-normal leading-tight text-fg" id="share-label">share</p>
+  <ul class="flex flex-wrap gap-xs" aria-labelledby="share-label">
     {
       services.map((s) => (
         <li>
@@ -58,24 +58,16 @@ const services: { id: string; name: string; icon: IconName }[] = [
 </script>
 
 <style>
-  .label {
-    margin: 0 0 var(--spacing-xs);
-    font-size: var(--text-l);
-    font-weight: var(--font-weight-normal);
-    line-height: var(--leading-tight);
-    color: var(--color-fg);
-  }
-
+  /*
+   * Undo the long-text list styles (Prose) on the About page. Tailwind classes can't do this:
+   * Prose's rules sit outside Tailwind's layers, so they would win over any utility.
+   */
   .share ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-xs);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Undo prose list spacing on the About page. */
   .share li {
     margin: 0;
   }

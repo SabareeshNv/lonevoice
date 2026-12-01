@@ -10,17 +10,32 @@ import { NAV } from '@/site.config';
  * (so /posts/<name>/ belongs to "posts"), except that home's later pages
  * (/page/2/, /page/3/…) belong to "home".
  */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
 const first = Astro.url.pathname.split('/').filter(Boolean)[0] ?? '';
 const section = first === 'page' ? '' : first;
 const isCurrent = (match: string) => section === match;
 ---
 
-<nav aria-label="Sections">
-  <ul>
+<nav class={className} aria-label="Sections">
+  <!--
+    Phones: one row that scrolls sideways, like a Windows Phone pivot. A soft fade at the
+    right edge shows it scrolls; the spacer after the last item (after:) is as wide as the
+    fade, so the last item can scroll fully clear of it. Tablet and up (md:): it wraps.
+  -->
+  <ul
+    class="flex gap-x-m overflow-x-auto text-pivot font-light tracking-[-0.02em] whitespace-nowrap mask-[linear-gradient(to_right,#000_calc(100%_-_var(--spacing-xl)),transparent)] [scrollbar-width:none] after:flex-[0_0_var(--spacing-xl)] md:flex-wrap md:gap-x-l md:overflow-x-visible md:mask-none md:after:content-none [&::-webkit-scrollbar]:hidden"
+  >
     {
       NAV.map((item) => (
         <li>
-          <a href={item.href} aria-current={isCurrent(item.match) ? 'page' : undefined}>
+          <a
+            class="block pt-2xs pb-xs text-muted hover:text-fg hover:no-underline aria-[current=page]:text-fg md:pb-s"
+            href={item.href}
+            aria-current={isCurrent(item.match) ? 'page' : undefined}>
             {item.label}
           </a>
         </li>
@@ -28,72 +43,6 @@ const isCurrent = (match: string) => section === match;
     }
   </ul>
 </nav>
-
-<style>
-  /* Phones: one row that scrolls sideways, like a Windows Phone pivot. */
-  ul {
-    display: flex;
-    gap: 0 var(--spacing-m);
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-pivot);
-    font-weight: var(--font-weight-light);
-    letter-spacing: -0.02em;
-  }
-
-  a {
-    display: block;
-    padding-block: var(--spacing-2xs) var(--spacing-xs);
-    color: var(--color-muted);
-  }
-
-  a[aria-current='page'] {
-    color: var(--color-fg);
-  }
-
-  a:hover {
-    color: var(--color-fg);
-    text-decoration: none;
-  }
-
-  ul::-webkit-scrollbar {
-    display: none;
-  }
-
-  /*
-   * Phones: a soft fade at the right edge shows the menu scrolls sideways.
-   * The spacer after the last item lets it scroll fully clear of the fade.
-   */
-  ul {
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--spacing-xl)), transparent);
-  }
-
-  ul::after {
-    content: '';
-    flex: 0 0 var(--spacing-xl); /* as wide as the fade, so the last item can scroll fully clear of it */
-  }
-
-  @media (min-width: 48rem) {
-    ul {
-      flex-wrap: wrap;
-      gap: 0 var(--spacing-l);
-      overflow-x: visible;
-      mask-image: none;
-    }
-
-    ul::after {
-      content: none;
-    }
-
-    a {
-      padding-block-end: var(--spacing-s);
-    }
-  }
-</style>
-
 <script>
   // On phones the menu scrolls sideways. If the current item sits in the fade at the
   // right edge (the books page), scroll just far enough to bring it fully into view.

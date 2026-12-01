@@ -4,17 +4,26 @@ import { FOOTER_LINKS, SITE } from '@/site.config';
 const path = Astro.url.pathname;
 ---
 
-<footer class="footer">
+<footer class="mt-2xl overflow-hidden border-t border-line pt-m pb-l md:pt-l md:pb-xl">
   <div class="page-wrap">
-    <p class="ghost" aria-hidden="true">{SITE.title.toLowerCase()}</p>
-    <div class="row">
+    <!-- The oversized, barely-visible name: a Zune-style closing flourish. -->
+    <p
+      class="-ms-[0.05em] text-[3.5rem] leading-none font-light tracking-display whitespace-nowrap text-ghost md:text-[6rem]"
+      aria-hidden="true"
+    >
+      {SITE.title.toLowerCase()}
+    </p>
+    <div class="mt-s flex flex-wrap justify-between gap-x-m gap-y-2xs text-xs text-muted md:mt-m md:text-s">
       <p>© {SITE.copyrightYear} {SITE.title}. All rights reserved.</p>
       <nav aria-label="About and policies">
-        <ul>
+        <ul class="flex gap-m">
           {
             FOOTER_LINKS.map((link) => (
               <li>
-                <a class="tap" href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>
+                <a
+                  class="tap aria-[current=page]:text-fg"
+                  href={link.href}
+                  aria-current={path.startsWith(link.href) ? 'page' : undefined}>
                   {link.label}
                 </a>
               </li>
@@ -25,59 +34,3 @@ const path = Astro.url.pathname;
     </div>
   </div>
 </footer>
-
-<style>
-  .footer {
-    margin-block-start: var(--spacing-2xl);
-    padding-block: var(--spacing-m) var(--spacing-l);
-    border-top: var(--border-thin);
-    overflow: hidden;
-  }
-
-  /* The oversized, barely-visible name: a Zune-style closing flourish. */
-  .ghost {
-    margin-inline-start: -0.05em;
-    font-size: 3.5rem;
-    font-weight: var(--font-weight-light);
-    line-height: 1;
-    letter-spacing: var(--tracking-display);
-    white-space: nowrap;
-    color: var(--color-ghost);
-  }
-
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--spacing-2xs) var(--spacing-m);
-    margin-block-start: var(--spacing-s);
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
-
-  ul {
-    display: flex;
-    gap: var(--spacing-m);
-    padding: 0;
-    list-style: none;
-  }
-
-  a[aria-current='page'] {
-    color: var(--color-fg);
-  }
-
-  @media (min-width: 48rem) {
-    .footer {
-      padding-block: var(--spacing-l) var(--spacing-xl);
-    }
-
-    .ghost {
-      font-size: 6rem;
-    }
-
-    .row {
-      margin-block-start: var(--spacing-m);
-      font-size: var(--text-s);
-    }
-  }
-</style>

@@ -13,27 +13,9 @@ interface Props {
 const { year, past = false } = Astro.props;
 ---
 
-<section class="year" aria-labelledby={`year-${year}`}>
-  <h2 id={`year-${year}`} class:list={['year-title', { past }]}>
+<section class="[&+&]:mt-2xl" aria-labelledby={`year-${year}`}>
+  <h2 id={`year-${year}`} class:list={['-ms-[0.04em] text-page-title font-light leading-none tracking-display', { 'text-muted': past }]}>
     {year}
   </h2>
   <slot />
 </section>
-
-<style>
-  .year + .year {
-    margin-block-start: var(--spacing-2xl);
-  }
-
-  .year-title {
-    margin-inline-start: -0.04em;
-    font-size: var(--text-page-title);
-    font-weight: var(--font-weight-light);
-    line-height: 1;
-    letter-spacing: var(--tracking-display);
-  }
-
-  .past {
-    color: var(--color-muted);
-  }
-</style>

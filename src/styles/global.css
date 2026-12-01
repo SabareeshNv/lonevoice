@@ -8,6 +8,9 @@
 @import './tokens.css';
 @import './transitions.css';
 
+/* hover: means plain :hover, as before Tailwind (its default only applies on devices that can hover). */
+@custom-variant hover (&:hover);
+
 @layer base {
   html {
     -webkit-text-size-adjust: none;

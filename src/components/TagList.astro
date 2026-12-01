@@ -10,27 +10,12 @@ const { tags } = Astro.props;
 
 {
   tags.length > 0 && (
-    <ul class="tags" aria-label="Topics">
+    <ul class="flex flex-wrap gap-x-s gap-y-3xs text-s" aria-label="Topics">
       {tags.map((tag) => (
         <li>
-          <a class="tap" href={tagUrl(tag)}>#{tag}</a>
+          <a class="tap text-accent-text" href={tagUrl(tag)}>#{tag}</a>
         </li>
       ))}
     </ul>
   )
 }
-
-<style>
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-3xs) var(--spacing-s);
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-s);
-  }
-
-  a {
-    color: var(--color-accent-text);
-  }
-</style>

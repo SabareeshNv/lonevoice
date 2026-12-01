@@ -37,20 +37,8 @@ const n = topic.posts.length;
     back={{ href: '/topics/', label: 'all topics' }}
     lede={`${n} ${n === 1 ? 'post' : 'posts'} tagged ${topic.name}, newest first.`}
   />
-  <div class="posts">
+  <div class="mt-l md:mt-xl">
     <Timeline posts={topic.posts} />
   </div>
   <Sidebar slot="sidebar" />
 </BaseLayout>
-
-<style>
-  .posts {
-    margin-block-start: var(--spacing-l);
-  }
-
-  @media (min-width: 48rem) {
-    .posts {
-      margin-block-start: var(--spacing-xl);
-    }
-  }
-</style>

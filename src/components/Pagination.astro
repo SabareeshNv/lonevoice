@@ -15,19 +15,9 @@ const { prev, next } = page.url;
 
 {
   (prev || next) && (
-    <nav class="pagination" aria-label={label}>
+    <nav class="flex flex-wrap justify-center gap-x-xl gap-y-s pt-xl" aria-label={label}>
       {prev && <RoundButton href={prev} icon="arrow-left" text="newer posts" />}
       {next && <RoundButton href={next} icon="arrow-down" text="older posts" />}
     </nav>
   )
 }
-
-<style>
-  .pagination {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--spacing-s) var(--spacing-xl);
-    padding-block-start: var(--spacing-xl);
-  }
-</style>

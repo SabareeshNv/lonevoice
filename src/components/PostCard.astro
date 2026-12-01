@@ -28,252 +28,107 @@ const photo = isPhoto(post);
 // Only a post that really has a picture gets priority; a note or a text-only post has nothing to load.
 const loadNow = eager && cover ? ({ loading: 'eager', fetchpriority: 'high' } as const) : {};
 const { Content } = !title ? await render(post) : { Content: null };
+// A note's or photo's text: pink underlined links and a little space between paragraphs.
+const markdown = '[&_a]:text-accent-text [&_a]:underline [&_p+p]:mt-xs';
 ---
 
-<article class="post" data-post-id={post.id}>
-  <PostDate date={date} />
-  <div class="body">
+<!-- Tablets and up: date block on the left, a thin divider, then the post. -->
+<article
+  class="border-b border-line py-post md:grid md:grid-cols-[var(--size-date-column)_minmax(0,1fr)] md:py-0"
+  data-post-id={post.id}
+>
+  <PostDate date={date} class="md:py-post" />
+  <div
+    class="mt-2xs flex flex-col gap-xs md:m-0 md:gap-s md:border-l md:border-line md:pt-post md:pb-xl md:pl-post-gutter"
+  >
     {
       title ? (
-        <div class:list={['titled', { 'has-thumb': cover }]}>
-          <h2 class="title">
-            <a class="tap" href={url}>{title}</a>
+        /*
+           * With a cover, the title sits inside the bottom of the picture (the Windows
+           * Phone tile look), and the summary follows below. The title and the cover share
+           * one grid cell. The title has no left padding, so its left edge lines up with
+           * the picture's edge and with the summary and tags below. A long title has the
+           * whole picture width to wrap across.
+           */
+          <div class:list={[cover ? 'grid grid-cols-[minmax(0,1fr)] gap-y-s' : 'flex flex-col gap-2xs md:gap-s']}>
+          <h2
+            class:list={[
+              'text-post-title font-semibold tracking-[-0.015em]',
+              cover && 'z-1 col-start-1 row-start-1 self-end pr-m pb-s',
+            ]}
+          >
+            {/* A block link, so the tap area covers every line of a long title. Over a picture it doesn't underline. */}
+            <a
+              class:list={['tap block', cover && 'text-fg text-shadow-[0_1px_14px_rgb(0_0_0/0.55)] hover:no-underline']}
+              href={url}
+            >
+              {title}
+            </a>
           </h2>
-          <p class="summary">{summary(post)}</p>
+          <p class:list={['text-m text-body md:text-l', cover && 'row-start-2']}>{summary(post)}</p>
           {cover && (
-            <a class="thumb" href={url} tabindex="-1" aria-hidden="true" data-cover>
-              <Image src={cover} alt="" width={1280} widths={COVER_WIDTHS} sizes={COVER_SIZES} {...loadNow} />
-              <span class="scrim" aria-hidden="true">
-                <span class="scrim-text">{title}</span>
+            <a
+              class="relative col-start-1 row-start-1 block aspect-card overflow-hidden bg-tile"
+              href={url}
+              tabindex="-1"
+              aria-hidden="true"
+              data-cover
+            >
+              <Image
+                class="size-full object-cover"
+                src={cover}
+                alt=""
+                width={1280}
+                widths={COVER_WIDTHS}
+                sizes={COVER_SIZES}
+                {...loadNow}
+              />
+              {/*
+               * The dark fade behind the title lives in the cover, so it travels with the
+               * picture. Its height follows the title: an unseen copy of the title, in the
+               * same type and width, sizes it.
+               */}
+              <span
+                class="pointer-events-none absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,rgb(0_0_0/0.88)_0%,rgb(0_0_0/0.62)_55%,transparent_100%)] pt-xl pr-m pb-s"
+                aria-hidden="true"
+              >
+                <span class="invisible block text-post-title leading-tight font-semibold tracking-[-0.015em] text-balance">
+                  {title}
+                </span>
               </span>
             </a>
           )}
         </div>
       ) : photo && cover ? (
         <>
-          <a class="photo" href={url} data-cover>
-            <Image src={cover} alt={coverAlt ?? ''} width={1280} widths={COVER_WIDTHS} sizes={COVER_SIZES} {...loadNow} />
+          <a class="block overflow-hidden bg-tile" href={url} data-cover>
+            <Image
+              class="aspect-[16/10] w-full object-cover"
+              src={cover}
+              alt={coverAlt ?? ''}
+              width={1280}
+              widths={COVER_WIDTHS}
+              sizes={COVER_SIZES}
+              {...loadNow}
+            />
           </a>
-          <div class="caption">{Content && <Content />}</div>
+          <div class:list={['text-m text-body md:text-l', markdown]}>{Content && <Content />}</div>
         </>
       ) : (
-        <div class="note">{Content && <Content />}</div>
+        <div class:list={['text-l md:pt-xs md:text-xl', markdown]}>{Content && <Content />}</div>
       )
     }
     {link && <LinkCard url={link} title={linkTitle} />}
     {/* Every post has a way in: titled posts have more to read, notes and photos are shown in full. */}
-    <div class="foot">
+    <!-- Tags on the left, “continue reading” (or “view post”) on the right edge, in one row. -->
+    <div class="flex flex-wrap items-baseline gap-x-m gap-y-2xs">
       <TagList tags={tags} />
-      <a class="more tap" href={url}>
+      <!-- White, not pink: pink marks topics, white marks the way into the post. -->
+      <a class="tap group ms-auto inline-flex items-center gap-2xs text-s font-semibold whitespace-nowrap text-fg" href={url}>
         {title ? 'continue reading' : 'view post'}
         <span class="sr-only">: {title ?? fullDate(date)}</span>
-        <Icon name="arrow-right" size={16} />
+        <Icon name="arrow-right" size={16} class="transition-transform group-hover:translate-x-[0.2rem]" />
       </a>
     </div>
   </div>
 </article>
-
-<style>
-  .post {
-    padding-block: var(--spacing-post);
-    border-bottom: var(--border-thin);
-  }
-
-  .body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-    margin-block-start: var(--spacing-2xs);
-  }
-
-  .titled {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2xs);
-  }
-
-  /*
-   * With a cover, the title sits inside the bottom of the picture (the Windows
-   * Phone tile look), and the summary follows below. The title and the cover share
-   * one grid cell. The title has no left padding, so its left edge lines up with
-   * the picture's edge and with the summary and tags below. A long title has the
-   * whole picture width to wrap across. The dark fade is behind the title only,
-   * so the picture keeps its colour and a short title barely darkens it.
-   */
-  .titled.has-thumb {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'media'
-      'summary';
-    row-gap: var(--spacing-s);
-  }
-
-  .has-thumb .title {
-    grid-area: media;
-    align-self: end;
-    z-index: 1;
-    padding: 0 var(--spacing-m) var(--spacing-s) 0;
-  }
-
-  .has-thumb .title a {
-    color: var(--color-fg);
-    text-shadow: 0 1px 14px rgb(0 0 0 / 0.55);
-  }
-
-  /* Over a picture the title doesn't underline on hover. */
-  .has-thumb .title a:hover {
-    text-decoration: none;
-  }
-
-  .has-thumb .summary {
-    grid-area: summary;
-  }
-
-  .thumb {
-    grid-area: media;
-    aspect-ratio: var(--aspect-card);
-  }
-
-  /* A block link, so the tap area covers every line of a long title. */
-  .title a {
-    display: block;
-  }
-
-  .title {
-    font-size: var(--text-post-title);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: -0.015em;
-  }
-
-  .summary,
-  .caption {
-    font-size: var(--text-m);
-    color: var(--color-body);
-  }
-
-  /* Tags on the left, “continue reading” (or “view post”) on the right edge, in one row. */
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--spacing-2xs) var(--spacing-m);
-  }
-
-  /* White, not pink: pink marks topics, white marks the way into the post. */
-  .more {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-2xs);
-    margin-inline-start: auto;
-    font-size: var(--text-s);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-fg);
-    white-space: nowrap;
-  }
-
-  .more :global(svg) {
-    transition: transform 0.15s;
-  }
-
-  .more:hover :global(svg) {
-    transform: translateX(0.2rem);
-  }
-
-  .thumb,
-  .photo {
-    display: block;
-    overflow: hidden;
-    background: var(--color-tile);
-  }
-
-  .thumb {
-    position: relative;
-  }
-
-  .thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /*
-   * The dark fade behind the title lives in the cover, so it travels with the
-   * picture. Its height follows the title: an unseen copy of the title, in the
-   * same type and width, sizes it.
-   */
-  .scrim {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    padding: var(--spacing-xl) var(--spacing-m) var(--spacing-s) 0;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.62) 55%, transparent 100%);
-    pointer-events: none;
-  }
-
-  .scrim-text {
-    display: block;
-    visibility: hidden;
-    font-size: var(--text-post-title);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--leading-tight);
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-
-  .photo img {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-  }
-
-  .note {
-    font-size: var(--text-l);
-  }
-
-  .note :global(p + p),
-  .caption :global(p + p) {
-    margin-block-start: var(--spacing-xs);
-  }
-
-  .note :global(a),
-  .caption :global(a) {
-    color: var(--color-accent-text);
-    text-decoration: underline;
-  }
-
-  /* Tablets and up: date block on the left, a thin divider, then the post. */
-  @media (min-width: 48rem) {
-    .post {
-      display: grid;
-      grid-template-columns: var(--size-date-column) minmax(0, 1fr);
-      padding-block: 0;
-    }
-
-    .post > :global(.date) {
-      padding-block: var(--spacing-post);
-    }
-
-    .body {
-      gap: var(--spacing-s);
-      margin: 0;
-      padding: var(--spacing-post) 0 var(--spacing-xl) var(--spacing-post-gutter);
-      border-left: var(--border-thin);
-    }
-
-    .titled {
-      gap: var(--spacing-s);
-    }
-
-    .summary,
-    .caption {
-      font-size: var(--text-l);
-    }
-
-
-    .note {
-      font-size: var(--text-xl);
-      padding-block-start: var(--spacing-xs);
-    }
-  }
-</style>

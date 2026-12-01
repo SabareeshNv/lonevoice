@@ -14,47 +14,19 @@ interface Props {
 const { title, lede, back, hidden = false } = Astro.props;
 ---
 
-<div class="intro">
-  {back && <a class="back tap" href={back.href}>← {back.label}</a>}
-  <h1 class:list={['title', { 'sr-only': hidden }]}>{title}</h1>
-  {lede && <p class="lede">{lede}</p>}
+<div>
+  {back && <a class="tap mb-xs inline-block text-xs text-muted" href={back.href}>← {back.label}</a>}
+  <h1
+    class:list={[
+      '-ms-[0.04em] text-page-title leading-[1.05] font-light tracking-display wrap-anywhere lowercase',
+      { 'sr-only': hidden },
+    ]}
+  >{title}</h1>
+  {
+    lede && (
+      /* Only the visible title pushes the lede down. */
+      <p class:list={['text-m font-normal text-muted md:text-[1.25rem]', hidden ? 'mt-0' : 'mt-xs md:mt-s']}>{lede}</p>
+    )
+  }
   <slot />
 </div>
-
-<style>
-  .back {
-    display: inline-block;
-    margin-block-end: var(--spacing-xs);
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
-
-  .title {
-    margin-inline-start: -0.04em;
-    font-size: var(--text-page-title);
-    font-weight: var(--font-weight-light);
-    line-height: 1.05;
-    letter-spacing: var(--tracking-display);
-    text-transform: lowercase; /* interface text is lowercase */
-    overflow-wrap: anywhere;
-  }
-
-  .lede {
-    margin-block-start: var(--spacing-xs);
-    font-size: var(--text-m);
-    font-weight: var(--font-weight-normal);
-    color: var(--color-muted);
-  }
-
-  /* Only the visible title pushes the lede down. */
-  .sr-only + .lede {
-    margin-block-start: 0;
-  }
-
-  @media (min-width: 48rem) {
-    .lede {
-      margin-block-start: var(--spacing-s);
-      font-size: 1.25rem;
-    }
-  }
-</style>

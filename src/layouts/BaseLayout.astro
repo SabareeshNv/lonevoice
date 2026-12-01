@@ -28,16 +28,25 @@ const hasSidebar = Astro.slots.has('sidebar');
     <BaseHead {...seo} />
   </head>
   <body>
-    <a class="skip-link" href="#content">Skip to content</a>
+    <a
+      class="absolute top-2xs left-2xs z-10 -translate-y-[200%] bg-accent px-s py-2xs text-on-accent focus:translate-none"
+      href="#content">Skip to content</a>
     <SiteHeader variant={header} search={hasSidebar ? 'mobile' : 'always'} />
-    <div class:list={['page-wrap', 'layout', { 'with-sidebar': hasSidebar }]}>
-      <main id="content" class="main" transition:name="main" transition:animate={pageAnimation}>
+    <!-- Tablet and desktop: posts and sidebar side by side (sizes from tokens). Phones: one column. -->
+    <div
+      class:list={[
+        'page-wrap pt-header',
+        hasSidebar &&
+          'md:grid md:grid-cols-[minmax(0,var(--width-main))_var(--width-side)] md:items-start md:justify-between md:gap-(--gap-columns)',
+      ]}
+    >
+      <main id="content" class="max-w-(--width-main) min-w-0" transition:name="main" transition:animate={pageAnimation}>
         <slot />
       </main>
       {
         hasSidebar && (
           <aside
-            class="sidebar"
+            class="mt-2xl flex flex-col gap-xl md:mt-[var(--sidebar-offset,0)]"
             aria-label={`More from ${SITE.title}`}
             style={sidebarOffset ? `--sidebar-offset: ${sidebarOffset}` : undefined}
             transition:name="sidebar"
@@ -52,52 +61,3 @@ const hasSidebar = Astro.slots.has('sidebar');
     <CoverFlight />
   </body>
 </html>
-
-<style>
-  .skip-link {
-    position: absolute;
-    top: var(--spacing-2xs);
-    left: var(--spacing-2xs);
-    z-index: 10;
-    padding: var(--spacing-2xs) var(--spacing-s);
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-    transform: translateY(-200%);
-  }
-
-  .skip-link:focus {
-    transform: none;
-  }
-
-  .layout {
-    padding-block-start: var(--spacing-header);
-  }
-
-  .main {
-    min-width: 0;
-    max-width: var(--width-main);
-  }
-
-  /* Phones: the sidebar follows the main content. */
-  .sidebar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xl);
-    margin-block-start: var(--spacing-2xl);
-  }
-
-  /* Tablet and desktop: posts and sidebar side by side (sizes from tokens). */
-  @media (min-width: 48rem) {
-    .with-sidebar {
-      display: grid;
-      grid-template-columns: minmax(0, var(--width-main)) var(--width-side);
-      justify-content: space-between;
-      gap: var(--gap-columns);
-      align-items: start;
-    }
-
-    .sidebar {
-      margin-block-start: var(--sidebar-offset, 0);
-    }
-  }
-</style>

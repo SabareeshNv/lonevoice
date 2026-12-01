@@ -29,12 +29,14 @@ interface Props {
   name: IconName;
   size?: number;
   label?: string;
+  class?: string;
 }
 
-const { name, size = 20, label } = Astro.props;
+const { name, size = 20, label, class: className } = Astro.props;
 ---
 
 <svg
+  class={className}
   width={size}
   height={size}
   viewBox="0 0 24 24"

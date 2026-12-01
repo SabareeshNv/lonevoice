@@ -15,72 +15,14 @@ const { url, title } = Astro.props;
 const host = linkHost(url);
 ---
 
-<a class="link-card" href={url} rel="external">
-  <span class="tile" aria-hidden="true"><Icon name="link" size={28} /></span>
-  <span class="text">
-    <span class="title">{title ?? host}</span>
-    {title && <span class="host">{host}</span>}
+<a
+  class="group flex items-stretch border border-line transition-[border-color] hover:border-accent-text hover:no-underline"
+  href={url}
+  rel="external"
+>
+  <span class="grid w-18 shrink-0 place-items-center bg-accent text-on-accent md:w-24" aria-hidden="true"><Icon name="link" size={28} /></span>
+  <span class="flex min-w-0 flex-col justify-center gap-3xs px-s py-xs md:px-m md:py-s">
+    <span class="text-m leading-[1.35] font-semibold wrap-anywhere group-hover:underline md:text-l">{title ?? host}</span>
+    {title && <span class="text-xs text-muted">{host}</span>}
   </span>
 </a>
-
-<style>
-  .link-card {
-    display: flex;
-    align-items: stretch;
-    border: var(--border-thin);
-    transition: border-color 0.15s;
-  }
-
-  .link-card:hover {
-    border-color: var(--color-accent-text);
-    text-decoration: none;
-  }
-
-  .link-card:hover .title {
-    text-decoration: underline;
-  }
-
-  .tile {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 4.5rem;
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
-  .text {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--spacing-3xs);
-    min-width: 0;
-    padding: var(--spacing-xs) var(--spacing-s);
-  }
-
-  .title {
-    font-size: var(--text-m);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  .host {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
-
-  @media (min-width: 48rem) {
-    .tile {
-      width: 6rem;
-    }
-
-    .text {
-      padding: var(--spacing-s) var(--spacing-m);
-    }
-
-    .title {
-      font-size: var(--text-l);
-    }
-  }
-</style>

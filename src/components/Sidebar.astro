@@ -18,37 +18,18 @@ const { showIntro = false } = Astro.props;
 const pinned = await getPinned();
 ---
 
-{showIntro && <p class="intro">{SITE.intro}</p>}
+{
+  /* A quiet line of type under a short magenta rule, not a loud tile. */
+  showIntro && (
+    <p class="text-intro leading-[1.45] font-light text-body before:mb-xs before:block before:h-[0.1875rem] before:w-7 before:bg-accent">
+      {SITE.intro}
+    </p>
+  )
+}
 <SearchBox />
 {pinned && <PinnedCard post={pinned} />}
-<div class="follow">
+<!-- RSS and the share buttons sit together as one group. -->
+<div class="flex flex-col items-start gap-m">
   <RoundButton href="/rss.xml" icon="rss" text="subscribe with RSS" />
   <ShareLinks />
 </div>
-
-<style>
-  /* RSS and the share buttons sit together as one group. */
-  .follow {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-m);
-  }
-
-  /* A quiet line of type under a short magenta rule, not a loud tile. */
-  .intro {
-    font-size: var(--text-intro);
-    font-weight: var(--font-weight-light);
-    line-height: 1.45;
-    color: var(--color-body);
-  }
-
-  .intro::before {
-    content: '';
-    display: block;
-    width: 1.75rem;
-    height: 0.1875rem;
-    margin-block-end: var(--spacing-xs);
-    background: var(--color-accent);
-  }
-</style>
