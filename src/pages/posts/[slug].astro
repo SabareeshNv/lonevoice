@@ -1,16 +1,21 @@
 ---
-/** A single post: date block, title, tags, cover, text, then older/newer links. */
+/**
+ * One post. No side column, so the text sits alone at a comfortable width: date, title,
+ * tags, the cover (in the card's shape, so it travels from the card without zooming),
+ * the text, the link card, then RSS and sharing, and the older and newer posts as tiles.
+ */
 import type { GetStaticPaths } from 'astro';
 import { getImage, Image } from 'astro:assets';
 import { render } from 'astro:content';
-import PostDate from '@/components/PostDate.astro';
-import LinkCard from '@/components/LinkCard.astro';
-import Prose from '@/components/Prose.astro';
-import Sidebar from '@/components/Sidebar.astro';
-import TagList from '@/components/TagList.astro';
+import LinkCard from '@/components/post/LinkCard.astro';
+import PostDate from '@/components/post/PostDate.astro';
+import Icon from '@/components/ui/Icon.astro';
+import RoundButton from '@/components/ui/RoundButton.astro';
+import ShareButtons from '@/components/ui/ShareButtons.astro';
+import TagList from '@/components/ui/TagList.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { shortDate } from '@/lib/format';
-import { COVER_SIZES, COVER_WIDTHS } from '@/lib/images';
+import { COVER_WIDTHS, POST_COVER_SIZES } from '@/lib/images';
 import { displayTitle, editedDate, getPosts, postUrl, summary, type Post } from '@/lib/posts';
 import { breadcrumbSchema, postSchema } from '@/lib/seo';
 import { SITE } from '@/site.config';
@@ -46,13 +51,17 @@ const schema = [
     [heading, postUrl(post)],
   ]),
 ];
-const tile =
-  'flex flex-col gap-2xs bg-tile px-[1.375rem] py-m hover:no-underline hover:outline-2 hover:-outline-offset-2 hover:outline-accent-text';
+
+const neighbours = [
+  older && { post: older, label: 'older', align: '' },
+  newer && { post: newer, label: 'newer', align: 'text-end sm:col-start-2' },
+].filter((n) => !!n);
 ---
 
 <BaseLayout
   title={heading}
   description={summary(post)}
+  word="posts"
   image={cover ?? SITE.socialImage}
   imageAlt={coverAlt}
   type="article"
@@ -61,84 +70,91 @@ const tile =
   tags={tags}
   schema={schema}
 >
-  {/* Tablets and up: date block on the left, a thin divider, then the post. `article` is how CoverFlight finds the cover. */}
+  {/* `article` is how CoverFlight finds this page's cover. */}
   <article
-    class="article md:grid md:grid-cols-[var(--size-date-column)_minmax(0,1fr)]"
-    data-pagefind-body data-pagefind-meta={`date:${shortDate(date)}`}>
+    class="article md:grid md:grid-cols-[4rem_minmax(0,1fr)] md:gap-x-8 xl:grid-cols-[4.5rem_minmax(0,65rem)] xl:gap-x-12"
+    data-pagefind-body
+    data-pagefind-meta={`date:${shortDate(date)}`}
+  >
     <div data-pagefind-ignore>
-      <PostDate date={date} />
+      <PostDate date={date} class="md:pt-2" />
     </div>
-    <div class="mt-xs flex flex-col gap-m md:m-0 md:border-l md:border-line md:ps-post-gutter">
-      <header class="flex flex-col gap-xs md:gap-s">
-        {
-          title ? (
-            <h1 class="text-article-title font-semibold tracking-[-0.02em]" data-pagefind-meta="title">
-              {heading}
-            </h1>
-          ) : (
-            <h1 class="sr-only" data-pagefind-meta="title">
-              {heading}
-            </h1>
-          )
-        }
-        {
-          updated && (
-            <p class="text-xs text-muted" data-pagefind-ignore>
-              updated <time datetime={updated.toISOString()}>{shortDate(updated)}</time>
-            </p>
-          )
-        }
-        <div data-pagefind-ignore><TagList tags={tags} /></div>
-      </header>
-      {
-        // The same shape as the card's cover, so the picture isn't re-cropped (zoomed) when it moves between the two.
-        cover && (
-          <div class="overflow-hidden bg-tile" data-cover data-post-id={post.id}>
-            <Image
-              class="aspect-card w-full object-cover"
-              src={cover}
-              alt={coverAlt ?? ''}
-              width={1280}
-              widths={COVER_WIDTHS}
-              sizes={COVER_SIZES}
-              loading="eager"
-            />
-          </div>
-        )
-      }
-      <Prose><Content /></Prose>
-      {
-        link && (
-          <div>
-            <LinkCard url={link} title={linkTitle} />
-          </div>
-        )
-      }
+    <div class="min-w-0">
+      <h1
+        class:list={[title ? 'mt-2.5 text-title leading-tight font-light tracking-title md:mt-0' : 'sr-only']}
+        data-pagefind-meta="title"
+      >
+        {heading}
+      </h1>
+      <div class="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2 md:mt-5" data-pagefind-ignore>
+        <TagList tags={tags} />
+        {updated && (
+          <p class="text-small text-muted">
+            updated <time datetime={updated.toISOString()}>{shortDate(updated)}</time>
+          </p>
+        )}
+      </div>
 
-      {/* Two tiles with the neighbouring post's title, like the topics tiles. */}
-      <nav
-        class="mt-xl grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-m border-t border-line pt-l"
-        aria-label="More posts"
+      {cover && (
+        <div
+          class="-mx-(--spacing-gutter) mt-6 overflow-hidden bg-tile sm:mx-0 md:mt-10"
+          data-cover
+          data-post-id={post.id}
+        >
+          <Image
+            class="aspect-card w-full object-cover"
+            src={cover}
+            alt={coverAlt ?? ''}
+            width={1600}
+            widths={COVER_WIDTHS}
+            sizes={POST_COVER_SIZES}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      )}
+
+      <div class:list={['prose max-w-[42rem]', title ? 'mt-8 md:mt-12' : 'mt-3 text-note md:mt-0']}>
+        <Content />
+      </div>
+      {link && (
+        <div class="mt-8 max-w-[42rem]">
+          <LinkCard url={link} title={linkTitle} />
+        </div>
+      )}
+
+      <div
+        class="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-7 md:mt-14 md:pt-8"
         data-pagefind-ignore
       >
-        {
-          older && (
-            <a class={tile} href={postUrl(older)}>
-              <span class="text-xs text-muted">← older · {shortDate(older.data.date)}</span>
-              <span class="text-xl leading-[1.35] font-semibold">{displayTitle(older)}</span>
+        <RoundButton href="/rss.xml" icon="rss" text="subscribe with RSS" />
+        <ShareButtons layout="inline" />
+      </div>
+
+      {neighbours.length > 0 && (
+        <nav class="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-6" aria-label="More posts" data-pagefind-ignore>
+          {neighbours.map(({ post: other, label, align }) => (
+            <a
+              class:list={[
+                'group flex flex-col gap-1.5 bg-tile p-5 hover:no-underline hover:outline-2 hover:-outline-offset-2 hover:outline-accent-text md:p-7',
+                align,
+              ]}
+              href={postUrl(other)}
+            >
+              <span
+                class:list={[
+                  'inline-flex items-center gap-1.5 text-small text-muted',
+                  label === 'newer' && 'flex-row-reverse self-end',
+                ]}
+              >
+                <Icon name={label === 'older' ? 'arrow-left' : 'arrow-right'} size={14} />
+                {label} · {shortDate(other.data.date)}
+              </span>
+              <span class="text-subhead leading-snug font-semibold group-hover:underline">{displayTitle(other)}</span>
             </a>
-          )
-        }
-        {
-          newer && (
-            <a class:list={[tile, 'col-[-2] text-end']} href={postUrl(newer)}>
-              <span class="text-xs text-muted">newer · {shortDate(newer.data.date)} →</span>
-              <span class="text-xl leading-[1.35] font-semibold">{displayTitle(newer)}</span>
-            </a>
-          )
-        }
-      </nav>
+          ))}
+        </nav>
+      )}
     </div>
   </article>
-  <Sidebar slot="sidebar" />
 </BaseLayout>

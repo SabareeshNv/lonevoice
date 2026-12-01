@@ -1,0 +1,35 @@
+---
+/**
+ * A post's date.
+ * - Phones: one small line, "21 NOV 2026 · SAT", so the title gets the width.
+ * - Tablet and up (md): the Zune date block, a stack of NOV / 21 / SAT / 2026.
+ * The weekday is always orange.
+ */
+import { dateParts, fullDate } from '@/lib/format';
+
+interface Props {
+  date: Date;
+  class?: string;
+}
+
+const { date, class: className } = Astro.props;
+const { day, month, weekday, year } = dateParts(date);
+---
+
+<p class={className}>
+  <time datetime={date.toISOString()}>
+    <span class="sr-only">{fullDate(date)}</span>
+    <span
+      class="flex flex-wrap items-baseline gap-x-1.5 text-label font-semibold tracking-caps md:flex-col md:items-start"
+      aria-hidden="true"
+    >
+      <span class="-order-1 text-muted md:hidden">{day}</span>
+      <span class="text-muted">{month}</span>
+      <span class="hidden md:my-0.5 md:-ms-[0.05em] md:block md:text-[2.5rem] md:leading-none md:font-thin md:tracking-display md:text-body xl:text-[2.75rem]">
+        {day}
+      </span>
+      <span class="text-muted md:order-last md:mt-1 md:font-normal md:tracking-[normal]">{year}</span>
+      <span class="text-orange before:content-['·_'] md:text-small md:before:content-none">{weekday}</span>
+    </span>
+  </time>
+</p>

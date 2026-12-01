@@ -1,25 +1,33 @@
 ---
 /**
- * The shell of every page: <head>, skip link, header, main and footer.
+ * The frame of every page: <head>, skip link, header, main, the optional side column
+ * (rail) and the footer.
  *
- * Content goes in the default slot. Pass a `sidebar` slot to get the
- * two-column layout on large screens; without it the page is one column.
+ * Content goes in the default slot. A `rail` slot adds the side column: beside the
+ * content from laptop size up, below it on smaller screens. Without it the page is one
+ * column, and the page decides its own reading width.
+ *
+ * Page changes: only the main column slides (transition:name="main"). The header, rail
+ * and footer belong to the page background, which cross-fades: identical on both pages,
+ * they show no change; a rail that only one page has fades in or out.
  */
-import BaseHead, { type SeoProps } from '@/components/BaseHead.astro';
-import CoverFlight from '@/components/CoverFlight.astro';
-import SiteFooter from '@/components/SiteFooter.astro';
-import SiteHeader from '@/components/SiteHeader.astro';
+import BaseHead, { type SeoProps } from '@/components/layout/BaseHead.astro';
+import SiteFooter from '@/components/layout/SiteFooter.astro';
+import SiteHeader from '@/components/layout/SiteHeader.astro';
+import CoverFlight from '@/components/post/CoverFlight.astro';
 import { pageAnimation } from '@/lib/transitions';
 import { SITE } from '@/site.config';
 
 interface Props extends SeoProps {
   header?: 'home' | 'page';
-  /** Moves the sidebar up or down so its first line lines up with the page's (a CSS length). */
-  sidebarOffset?: string;
+  /** The giant faint word behind the header that names the page. */
+  word: string;
+  /** Moves the rail down on wide screens (a CSS length), to start below the homepage band. */
+  railOffset?: string;
 }
 
-const { header = 'page', sidebarOffset, ...seo } = Astro.props;
-const hasSidebar = Astro.slots.has('sidebar');
+const { header = 'page', word, railOffset, ...seo } = Astro.props;
+const hasRail = Astro.slots.has('rail');
 ---
 
 <!doctype html>
@@ -28,34 +36,29 @@ const hasSidebar = Astro.slots.has('sidebar');
     <BaseHead {...seo} />
   </head>
   <body>
-    <a
-      class="absolute top-2xs left-2xs z-10 -translate-y-[200%] bg-accent px-s py-2xs text-on-accent focus:translate-none"
-      href="#content">Skip to content</a>
-    <SiteHeader variant={header} search={hasSidebar ? 'mobile' : 'always'} />
-    <!-- Tablet and desktop: posts and sidebar side by side (sizes from tokens). Phones: one column. -->
+    <a class="absolute top-2 left-2 z-10 -translate-y-[200%] bg-accent px-4 py-2 focus:translate-y-0" href="#content">
+      Skip to content
+    </a>
+    <SiteHeader variant={header} word={word} />
     <div
       class:list={[
-        'page-wrap pt-header',
-        hasSidebar &&
-          'md:grid md:grid-cols-[minmax(0,var(--width-main))_var(--width-side)] md:items-start md:justify-between md:gap-(--gap-columns)',
+        'wrap mt-10 md:mt-14 xl:mt-16',
+        hasRail &&
+          'lg:grid lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-start lg:gap-x-16 xl:grid-cols-[minmax(0,1fr)_21.25rem] xl:gap-x-25',
       ]}
     >
-      <main id="content" class="max-w-(--width-main) min-w-0" transition:name="main" transition:animate={pageAnimation}>
+      <main id="content" class="min-w-0" transition:name="main" transition:animate={pageAnimation}>
         <slot />
       </main>
-      {
-        hasSidebar && (
-          <aside
-            class="mt-2xl flex flex-col gap-xl md:mt-[var(--sidebar-offset,0)]"
-            aria-label={`More from ${SITE.title}`}
-            style={sidebarOffset ? `--sidebar-offset: ${sidebarOffset}` : undefined}
-            transition:name="sidebar"
-            transition:animate="none"
-          >
-            <slot name="sidebar" />
-          </aside>
-        )
-      }
+      {hasRail && (
+        <aside
+          class="mt-16 border-t border-line pt-10 lg:mt-(--rail-offset) lg:border-0 lg:pt-0"
+          style={`--rail-offset: ${railOffset ?? '0px'}`}
+          aria-label={`More from ${SITE.title}`}
+        >
+          <slot name="rail" />
+        </aside>
+      )}
     </div>
     <SiteFooter />
     <CoverFlight />

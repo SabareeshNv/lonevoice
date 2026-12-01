@@ -28,7 +28,12 @@ export const captions = defineHastPlugin({
         properties: {},
         children: [
           { ...image, properties },
-          { type: 'element', tagName: 'figcaption', properties: {}, children: [{ type: 'text', value: String(caption) }] },
+          {
+            type: 'element',
+            tagName: 'figcaption',
+            properties: {},
+            children: [{ type: 'text', value: String(caption) }],
+          },
         ],
       });
     },

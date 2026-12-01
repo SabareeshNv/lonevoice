@@ -1,7 +1,7 @@
 ---
 /** Posts pages 2 and up: /posts/page/2/… Page 1 is /posts/. A post file can have any name, "page" included. */
 import type { GetStaticPaths } from 'astro';
-import PostsListing from '@/components/PostsListing.astro';
+import PostsListing from '@/components/lists/PostsListing.astro';
 import { paginate } from '@/lib/pagination';
 import { getPosts, groupByYearAndMonth } from '@/lib/posts';
 import { SITE } from '@/site.config';

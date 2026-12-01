@@ -1,0 +1,74 @@
+---
+/**
+ * The posts page (/posts/): every post by year and month, one row each with its date and
+ * title. Twenty to a page: /posts/, then /posts/page/2/… A single post is /posts/<name>/.
+ */
+import Rail from '@/components/layout/Rail.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import Pagination from '@/components/ui/Pagination.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { dateParts } from '@/lib/format';
+import type { Pager } from '@/lib/pagination';
+import { displayTitle, groupByYearAndMonth, postUrl, type Post } from '@/lib/posts';
+import YearSection from './YearSection.astro';
+
+interface Props {
+  page: Pager<Post>;
+  /** The newest year of all posts, shown bright on every page. */
+  latestYear?: string | number;
+}
+
+const { page, latestYear } = Astro.props;
+const years = groupByYearAndMonth(page.data);
+const first = page.currentPage === 1;
+---
+
+<BaseLayout
+  title={first ? 'Posts' : `Posts, page ${page.currentPage} of ${page.lastPage}`}
+  description={
+    first ? 'Every post on Lone Voice, by month.' : `Every post on Lone Voice, by month, page ${page.currentPage}.`
+  }
+  word="posts"
+>
+  <h1 class="sr-only">Posts</h1>
+  {!years.length && <EmptyState>no posts yet.</EmptyState>}
+  {years.map(({ year, months }) => (
+    <YearSection year={year} past={year !== latestYear}>
+      {months.map(({ month, posts }) => (
+        <section class="mt-8 md:mt-10" aria-label={`${month} ${year}`}>
+          <h3 class="mb-3 text-panel font-light tracking-title lowercase">{month}</h3>
+          <ul class="border-t border-line">
+            {posts.map((post) => {
+              const { day, month: mon } = dateParts(post.data.date);
+              return (
+                <li class="border-b border-line">
+                  <a
+                    class="group flex items-baseline gap-4 py-3.5 hover:no-underline md:gap-6 md:py-4.5"
+                    href={postUrl(post)}
+                  >
+                    <time
+                      class="w-14 shrink-0 text-label font-semibold tracking-caps text-muted md:w-16"
+                      datetime={post.data.date.toISOString()}
+                    >
+                      {day} {mon}
+                    </time>
+                    <span
+                      class:list={[
+                        'text-summary leading-snug group-hover:underline md:text-[1.25rem]',
+                        post.data.title ? 'font-semibold' : 'text-body',
+                      ]}
+                    >
+                      {displayTitle(post)}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </YearSection>
+  ))}
+  <Pagination page={page} label="More pages of posts" />
+  <Rail slot="rail" />
+</BaseLayout>

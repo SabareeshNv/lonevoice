@@ -1,6 +1,6 @@
 ---
 /** The posts page, page 1. Later pages are /posts/page/2/… (see page/[page].astro). */
-import PostsListing from '@/components/PostsListing.astro';
+import PostsListing from '@/components/lists/PostsListing.astro';
 import { paginate } from '@/lib/pagination';
 import { getPosts, groupByYearAndMonth } from '@/lib/posts';
 import { SITE } from '@/site.config';

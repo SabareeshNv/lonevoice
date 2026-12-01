@@ -1,0 +1,46 @@
+---
+/**
+ * A search field that sends the query to /search/, where Pagefind runs. A plain GET
+ * form, so it works without JavaScript.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  /** `large`: the field at the top of the search page, with no visible label. */
+  size?: 'normal' | 'large';
+  value?: string;
+  id?: string;
+}
+
+const { size = 'normal', value, id = 'site-search' } = Astro.props;
+const large = size === 'large';
+---
+
+<search>
+  <form action="/search/" method="get">
+    <label for={id} class:list={[large ? 'sr-only' : 'mb-3 block text-panel font-light tracking-title']}>
+      search
+    </label>
+    <div class:list={['flex border-2 bg-bg focus-within:border-accent-text', large ? 'border-fg' : 'border-muted']}>
+      <input
+        class:list={[
+          'min-w-0 flex-1 bg-transparent placeholder:text-muted focus:outline-none',
+          large ? 'h-14 px-4 text-panel font-light md:h-17 md:px-5' : 'h-12 px-3 text-ui',
+        ]}
+        id={id}
+        type="search"
+        name="q"
+        placeholder="search posts"
+        value={value}
+        autocomplete="off"
+      />
+      <button
+        class:list={['grid shrink-0 cursor-pointer place-items-center bg-accent', large ? 'w-14 md:w-18' : 'w-13']}
+        type="submit"
+        aria-label="Search"
+      >
+        <Icon name="search" size={large ? 24 : 20} />
+      </button>
+    </div>
+  </form>
+</search>

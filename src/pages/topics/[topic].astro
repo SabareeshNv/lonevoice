@@ -1,9 +1,9 @@
 ---
-/** One topic: its name in large type, then its posts on the timeline. */
+/** One topic: its name, a back link, then its posts on the timeline. */
 import type { GetStaticPaths } from 'astro';
-import PageIntro from '@/components/PageIntro.astro';
-import Sidebar from '@/components/Sidebar.astro';
-import Timeline from '@/components/Timeline.astro';
+import Rail from '@/components/layout/Rail.astro';
+import Timeline from '@/components/post/Timeline.astro';
+import Icon from '@/components/ui/Icon.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getTopics, tagUrl, type Topic } from '@/lib/posts';
 import { breadcrumbSchema } from '@/lib/seo';
@@ -19,11 +19,13 @@ interface Props {
 
 const { topic } = Astro.props;
 const n = topic.posts.length;
+const count = `${n} ${n === 1 ? 'post' : 'posts'}`;
 ---
 
 <BaseLayout
   title={`#${topic.name}`}
-  description={`${n} ${n === 1 ? 'post' : 'posts'} about ${topic.name} on ${SITE.title}, newest first.`}
+  description={`${count} about ${topic.name} on ${SITE.title}, newest first.`}
+  word="topics"
   schema={[
     breadcrumbSchema([
       [SITE.title, '/'],
@@ -32,13 +34,13 @@ const n = topic.posts.length;
     ]),
   ]}
 >
-  <PageIntro
-    title={`#${topic.name}`}
-    back={{ href: '/topics/', label: 'all topics' }}
-    lede={`${n} ${n === 1 ? 'post' : 'posts'} tagged ${topic.name}, newest first.`}
-  />
-  <div class="mt-l md:mt-xl">
-    <Timeline posts={topic.posts} />
+  <a class="tap inline-flex items-center gap-1.5 text-small text-muted" href="/topics/">
+    <Icon name="arrow-left" size={14} /> all topics
+  </a>
+  <h1 class="mt-3 text-title leading-tight font-thin tracking-title wrap-break-word">#{topic.name}</h1>
+  <p class="mt-2 text-lede text-muted">{count}, newest first.</p>
+  <div class="mt-6 border-t border-line md:mt-8">
+    <Timeline posts={topic.posts} level={2} />
   </div>
-  <Sidebar slot="sidebar" />
+  <Rail slot="rail" />
 </BaseLayout>

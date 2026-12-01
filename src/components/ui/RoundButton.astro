@@ -1,0 +1,58 @@
+---
+/**
+ * The round outlined Windows Phone app-bar button: an icon in a circle, optionally
+ * followed by a text label. A link, or with `share` a real <button> (see ShareButtons).
+ */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  /** Where the link goes. Left out for a share button. */
+  href?: string;
+  /** Makes a <button> that ShareButtons' script turns into a share window. */
+  share?: string;
+  icon: IconName;
+  /** Visible text beside the circle. Without it, `label` names the button. */
+  text?: string;
+  label?: string;
+  /** The page this button leads to is the one being shown: the circle is filled. */
+  current?: boolean;
+}
+
+const { href = '', share, icon, text, label, current = false } = Astro.props;
+
+// Brand marks are drawn smaller inside their box, so they get a bigger one.
+const iconSize = ['facebook', 'x', 'telegram', 'whatsapp', 'rss'].includes(icon) ? 22 : 18;
+
+// A file (like /rss.xml) isn't a page: the browser loads it normally, outside the page animations.
+const isFile = /\.[a-z0-9]+$/i.test(href.split(/[?#]/)[0] ?? '');
+
+const root = 'group inline-flex items-center gap-3 text-ui hover:no-underline';
+const circle = [
+  'grid size-(--size-touch) shrink-0 place-items-center rounded-full border-2 transition-colors',
+  current
+    ? 'border-accent bg-accent'
+    : 'border-fg group-hover:border-accent group-hover:bg-accent group-focus-visible:border-accent',
+];
+---
+
+{share ? (
+  // Not a link on purpose: ad blockers hide any <a> whose address looks like a share link.
+  <button type="button" class:list={[root, 'cursor-pointer']} data-share={share} aria-label={label}>
+    <span class:list={circle}>
+      <Icon name={icon} size={iconSize} />
+    </span>
+  </button>
+) : (
+  <a
+    href={href}
+    class={root}
+    aria-label={text ? undefined : label}
+    aria-current={current ? 'page' : undefined}
+    data-astro-reload={isFile ? true : undefined}
+  >
+    <span class:list={circle}>
+      <Icon name={icon} size={iconSize} />
+    </span>
+    {text && <span>{text}</span>}
+  </a>
+)}

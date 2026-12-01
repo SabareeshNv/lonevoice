@@ -54,7 +54,9 @@ export function clockTimeAsSiteTime(clock: Date): Date {
   // How far the site's clock is ahead of UTC at a given moment, in milliseconds.
   const offsetAt = (instant: Date) => {
     const p = Object.fromEntries(clockFormat.formatToParts(instant).map(({ type, value }) => [type, Number(value)]));
-    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(instant.getTime() / 1000) * 1000;
+    return (
+      Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(instant.getTime() / 1000) * 1000
+    );
   };
   // Two passes settle the answer even where the offset changes (daylight saving).
   const first = new Date(clock.getTime() - offsetAt(clock));

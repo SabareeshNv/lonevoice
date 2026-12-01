@@ -1,29 +1,33 @@
 ---
 /**
- * A single-column text page: About, the policies. Big title, optional
- * “last updated” line, then the text with prose typography.
+ * A text page: About and the two policies. One column at a comfortable reading width,
+ * an optional large opening line, an optional "last updated" line, then the text.
  */
-import PageIntro from '@/components/PageIntro.astro';
-import Prose from '@/components/Prose.astro';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
   title: string;
   description?: string;
-  /** Hide the big title (when the pivot menu already names the page). */
-  hideTitle?: boolean;
+  /** The giant faint word behind the header. */
+  word: string;
+  /** Shown as "Last updated …" under the title. */
   updated?: string;
+  /** Hide the title visually (the panorama word already names the page). */
+  hideTitle?: boolean;
 }
 
-const { title, description, hideTitle = false, updated } = Astro.props;
+const { title, description, word, updated, hideTitle = false } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
-  <PageIntro title={title} hidden={hideTitle}>
-    {updated && <p class="mt-s text-2xs font-semibold tracking-caps text-muted uppercase">Last updated {updated}</p>}
-  </PageIntro>
-  <div class:list={{ 'mt-l md:mt-xl': !hideTitle }}>
+<BaseLayout title={title} description={description} word={word}>
+  <div class="max-w-[42rem]">
+    <h1 class:list={[hideTitle ? 'sr-only' : 'text-title leading-tight font-light tracking-title lowercase']}>
+      {title}
+    </h1>
+    {updated && <p class="mt-3 text-label font-semibold tracking-caps text-muted uppercase">Last updated {updated}</p>}
     <slot name="lead" />
-    <Prose><slot /></Prose>
+    <div class:list={['prose', { 'mt-8 md:mt-10': !hideTitle || Astro.slots.has('lead') }]}>
+      <slot />
+    </div>
   </div>
 </BaseLayout>

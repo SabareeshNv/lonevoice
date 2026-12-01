@@ -1,0 +1,146 @@
+/*
+ * The design tokens, as Tailwind's theme. Every class in the components comes from here:
+ * `text-muted` from --color-muted, `text-read` from --text-read, `mt-4` from --spacing.
+ *
+ * Tailwind's own default palette, fonts and sizes are switched off (`--*: initial`), so
+ * only Lone Voice's values exist as classes. To change a colour or size everywhere,
+ * change it here.
+ */
+@theme static {
+  --*: initial;
+
+  /*
+   * Five layouts, mobile first. No prefix: phones (up to 639 px). Each prefix applies from
+   * its width up: sm large phones and small tablets, md tablets, lg laptops, xl large screens.
+   */
+  --breakpoint-sm: 40rem; /* 640 px */
+  --breakpoint-md: 48rem; /* 768 px */
+  --breakpoint-lg: 64rem; /* 1024 px */
+  --breakpoint-xl: 90rem; /* 1440 px */
+
+  /* Colours. Every text colour passes WCAG AA (4.5:1) on black and on the tile greys. */
+  --color-bg: #000;
+  --color-tile: #111; /* dark tiles and cards */
+  --color-raised: #1c1c1c; /* grey tiles, the footer's faint name */
+  --color-ghost: #161616; /* the giant panorama word behind each page */
+  --color-line: #2a2a2a; /* hairlines */
+  --color-fg: #fff;
+  --color-body: #c8c8c8; /* reading text and summaries: 12.6:1 on black */
+  --color-muted: #8f8f8f; /* quiet text, dates, inactive menu items: 6.5:1 on black, 5.3:1 on raised */
+  --color-accent: #d6006f; /* magenta fills: white text on it 5.1:1 */
+  --color-accent-deep: #8e0049;
+  --color-accent-warm: #a63a00; /* burnt orange tile */
+  --color-accent-text: #ff5cae; /* pink for links and tags: 7.4:1 */
+  --color-orange: #ff8a1f; /* the weekday in dates: 8.9:1 */
+
+  /* Type: Commissioner, self-hosted (Fontsource). 200 for the giant words, 300 for titles. */
+  --font-sans: 'Commissioner Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --default-font-family: var(--font-sans);
+  --default-mono-font-family: var(--font-mono);
+  --font-weight-thin: 200;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+
+  /*
+   * Font sizes. The larger ones grow smoothly with the screen (clamp: smallest, growth,
+   * largest), reaching their largest at about 1440 px, so most text needs no breakpoint.
+   */
+  --text-label: 0.75rem; /* small capitals: dates, labels */
+  --text-small: 0.875rem; /* tags, "continue reading", footer */
+  --text-ui: 1.0625rem; /* buttons, "share", form fields */
+  --text-summary: clamp(1rem, 0.95rem + 0.25vw, 1.1875rem); /* 16 → 19 */
+  --text-read: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem); /* 18 → 20: post text */
+  --text-note: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem); /* 19 → 23: notes on the timeline */
+  --text-lede: clamp(1rem, 0.9rem + 0.45vw, 1.375rem); /* 16 → 22: tagline, page intros */
+  --text-subhead: clamp(1.375rem, 1.3rem + 0.3vw, 1.625rem); /* 22 → 26: headings in posts */
+  --text-card: clamp(1.375rem, 1.15rem + 0.85vw, 2.125rem); /* 22 → 34: titles on the timeline */
+  --text-panel: clamp(1.625rem, 1.5rem + 0.45vw, 2rem); /* 26 → 32: "latest", "pinned", "search" */
+  --text-pivot: clamp(1.875rem, 1.6rem + 0.85vw, 2.625rem); /* 30 → 42: the menu */
+  --text-brand: clamp(1.625rem, 1.4rem + 0.85vw, 2.5rem); /* 26 → 40: the name in the header */
+  --text-quote: clamp(1.5rem, 1.25rem + 0.9vw, 2rem); /* 24 → 32 */
+  --text-intro: clamp(1.75rem, 1.5rem + 1vw, 2.5rem); /* 28 → 40: the About opening line */
+  --text-title: clamp(2.375rem, 1.75rem + 2.6vw, 4rem); /* 38 → 64: post titles */
+  --text-year: clamp(4rem, 3rem + 3.9vw, 7.5rem); /* 64 → 120: years on posts and books */
+  --text-signoff: clamp(4rem, 2.25rem + 7.5vw, 10rem); /* 64 → 160: the footer's faint name */
+  --text-panorama: clamp(8rem, 4rem + 19vw, 22.5rem); /* 128 → 360: the giant word behind each page */
+
+  --leading-none: 1;
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-normal: 1.6;
+  --leading-loose: 1.75;
+
+  --tracking-display: -0.05em; /* giant thin words */
+  --tracking-title: -0.025em;
+  --tracking-tight: -0.015em;
+  --tracking-caps: 0.1em; /* small capitals */
+
+  /* Spacing: the usual Tailwind scale (p-4 = 1rem, gap-6 = 1.5rem), plus the page gutter. */
+  --spacing: 0.25rem;
+  --spacing-gutter: 1rem; /* grows at each breakpoint, below */
+
+  --aspect-card: 16 / 10;
+  --aspect-book: 2 / 3;
+
+  --radius-full: 50%;
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease;
+
+  /* The pink-to-orange Zune gradient: tiles (dark enough at the orange end for white text) */
+  --gradient-zune: linear-gradient(135deg, #b0005a, #d6006f 50%, #c2410c);
+  /* and the brighter one for small marks with no text on them */
+  --gradient-mark: linear-gradient(90deg, #d6006f, #ff6a00);
+}
+
+/*
+ * Values that change at a breakpoint, so classes that use them adapt by themselves:
+ * the page gutter (px-gutter) and the cover shape (aspect-card).
+ */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --width-page: 90rem; /* 1440 px: content is at most 1280 px wide inside the xl gutters */
+    --size-touch: 2.75rem; /* 44 px: the smallest tap target */
+    /* The homepage band: each panel's width and height, and the space below the band. */
+    --size-panel-w: min(18.75rem, 80vw);
+    --size-panel-h: 13.75rem;
+    --space-band: 3rem;
+  }
+
+  @media (min-width: 40rem) {
+    :root {
+      --spacing-gutter: 1.5rem;
+      --size-panel-w: 20rem;
+      --size-panel-h: 15rem;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    :root {
+      --spacing-gutter: 2rem;
+      --size-touch: 3rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    :root {
+      --spacing-gutter: 3rem;
+      --aspect-card: 2 / 1;
+      --size-panel-w: 17.5rem;
+      --size-panel-h: 14rem;
+      --space-band: 4rem;
+    }
+  }
+
+  @media (min-width: 90rem) {
+    :root {
+      --spacing-gutter: 5rem;
+      --size-panel-w: 23.75rem;
+      --size-panel-h: 16.25rem;
+      --space-band: 5rem;
+    }
+  }
+}

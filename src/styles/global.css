@@ -1,14 +1,16 @@
 /*
- * The site's one global stylesheet: Tailwind (its reset, "Preflight", and the utilities
- * the components use), the design tokens as Tailwind's theme, base typography, two small
- * custom utilities and the page-change animation. Everything else is utility classes in
- * the components, plus a scoped <style> where a component needs CSS utilities can't express.
+ * The site's one stylesheet. Tailwind supplies the reset ("Preflight") and the utility
+ * classes the components use; theme.css holds the design tokens. Below: base typography,
+ * the long-text styles for Markdown (.prose), a few custom utilities, and page motion.
+ *
+ * Order of strength, weakest first: base → components (.prose) → utilities (classes).
+ * Everything is in this one file, so that order is always the same.
  */
 @import 'tailwindcss';
-@import './tokens.css';
+@import './theme.css';
 @import './transitions.css';
 
-/* hover: means plain :hover, as before Tailwind (its default only applies on devices that can hover). */
+/* hover: means plain :hover. Tailwind's default only applies it on devices that can hover. */
 @custom-variant hover (&:hover);
 
 @layer base {
@@ -22,22 +24,15 @@
     background: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
-    font-size: var(--text-l);
+    font-size: 1rem;
     line-height: var(--leading-normal);
     -webkit-font-smoothing: antialiased;
-  }
-
-  /* Tailwind's reset makes img and svg blocks; these keep pictures and drawings within their box too. */
-  picture,
-  svg {
-    display: block;
-    max-width: 100%;
   }
 
   h1,
   h2,
   h3 {
-    line-height: var(--leading-tight);
+    line-height: var(--leading-snug);
     text-wrap: balance;
   }
 
@@ -55,21 +50,193 @@
     outline-offset: 3px;
   }
 
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-fg);
+  }
+
+  /* Readers who ask for less motion get none. */
   @media (prefers-reduced-motion: reduce) {
     *,
-    *::before,
-    *::after {
-      transition: none !important;
-      animation: none !important;
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
 /*
- * Makes a small link easy to tap. The clickable area grows to at least
- * --size-touch (44 px) in each direction, without changing how the link looks
- * or where anything sits. Percentages here are the link's own size.
+ * Long-form text from Markdown (posts, About, the policies). Markdown has no classes to
+ * put utilities on, so it is styled here. Used as class="prose"; utilities still win.
  */
+@layer components {
+  .prose {
+    font-size: var(--text-read);
+    line-height: var(--leading-loose);
+    color: var(--color-body);
+    overflow-wrap: break-word; /* long web addresses wrap */
+
+    & > * + * {
+      margin-top: 1.25em;
+    }
+
+    & :where(h2, h3) {
+      margin-top: 2.2em;
+      color: var(--color-fg);
+      font-weight: var(--font-weight-semibold);
+      line-height: var(--leading-snug);
+    }
+
+    & h2 {
+      font-size: var(--text-subhead);
+    }
+
+    & h3 {
+      font-size: var(--text-read);
+    }
+
+    & :where(h2, h3) + * {
+      margin-top: 0.75em;
+    }
+
+    /* Plain Markdown links only, not components placed in the text. */
+    & a:not([class]) {
+      color: var(--color-accent-text);
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    & strong {
+      color: var(--color-fg);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    & :where(ul, ol):not([class]) {
+      padding-left: 1.25em;
+    }
+
+    & ul:not([class]) {
+      list-style: disc;
+    }
+
+    & ol:not([class]) {
+      list-style: decimal;
+    }
+
+    /* Only lists written in Markdown (no class), not components placed in the text. */
+    & :where(ul, ol):not([class]) > li + li {
+      margin-top: 0.4em;
+    }
+
+    & :where(ul, ol):not([class]) > li::marker {
+      color: var(--color-muted);
+    }
+
+    /* Quotations: large and thin, with a pink quote mark. */
+    & blockquote {
+      margin-block: 2em;
+      font-size: var(--text-quote);
+      font-weight: var(--font-weight-light);
+      line-height: 1.4;
+      color: var(--color-fg);
+
+      &::before {
+        content: '“';
+        display: block;
+        font-size: 2.25em;
+        line-height: 0.6;
+        color: var(--color-accent-text);
+      }
+    }
+
+    & code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
+
+    & :not(pre) > code {
+      padding: 0.1em 0.3em;
+      background: var(--color-tile);
+    }
+
+    & pre {
+      padding: 1rem;
+      overflow-x: auto;
+      background: var(--color-tile) !important; /* over the highlighter's own colour */
+      font-size: var(--text-small);
+      line-height: var(--leading-normal);
+    }
+
+    & img {
+      width: 100%;
+      height: auto;
+    }
+
+    /* A picture with a caption (a Markdown image with a title). */
+    & figure {
+      margin-block: 2em;
+    }
+
+    & figcaption {
+      margin-top: 0.6em;
+      font-size: var(--text-small);
+      line-height: var(--leading-normal);
+      color: var(--color-muted);
+    }
+
+    /* Tables scroll sideways on a narrow screen instead of squeezing. */
+    & table {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-size: var(--text-small);
+    }
+
+    & :where(th, td) {
+      padding: 0.5rem 1rem 0.5rem 0;
+      border-bottom: 1px solid var(--color-line);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    & th {
+      color: var(--color-fg);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    /* Footnotes: small and quiet, under a thin line at the end. */
+    & section[data-footnotes] {
+      margin-top: 3em;
+      padding-top: 1.25em;
+      border-top: 1px solid var(--color-line);
+      font-size: var(--text-small);
+      color: var(--color-muted);
+
+      & :where(h2, .sr-only) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
+
+    & sup {
+      line-height: 0;
+    }
+
+    & hr {
+      border-top: 1px solid var(--color-line);
+    }
+  }
+}
+
+/* A small link or button gets a 44 px tap area (an invisible ::after) without changing its look. */
 @utility tap {
   position: relative;
 
@@ -80,15 +247,46 @@
   }
 }
 
-/* A centred column with the page gutters. (Not Tailwind's `container`, which steps its width at each breakpoint.) */
-@utility page-wrap {
+/* The page width: centred, at most 1440 px, with the gutter for the screen size. */
+@utility wrap {
   width: 100%;
   max-width: var(--width-page);
   margin-inline: auto;
   padding-inline: var(--spacing-gutter);
 }
 
-/* The pink-to-orange Zune gradient as a background. */
+/* A full-width row (the homepage band) whose content starts where the page's content starts. */
+@utility wrap-start {
+  padding-inline-start: max(var(--spacing-gutter), calc((100% - var(--width-page)) / 2 + var(--spacing-gutter)));
+}
+
 @utility bg-zune {
   background-image: var(--gradient-zune);
+}
+
+@utility bg-mark {
+  background-image: var(--gradient-mark);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * The giant panorama word drifts a little to the left as the page scrolls, like the
+ * Zune HD's panorama titles. Only in browsers with scroll-driven animations, and never
+ * for readers who ask for less motion.
+ */
+@utility panorama-drift {
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: lv-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
 }

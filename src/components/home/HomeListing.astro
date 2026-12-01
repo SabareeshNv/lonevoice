@@ -1,0 +1,53 @@
+---
+/**
+ * The homepage: on page 1 the panorama band, then the latest posts with the side column.
+ * Ten posts to a page: / then /page/2/, /page/3/… (src/pages/index.astro, page/[page].astro).
+ */
+import Rail from '@/components/layout/Rail.astro';
+import Timeline from '@/components/post/Timeline.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
+import Pagination from '@/components/ui/Pagination.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getBand } from '@/lib/band';
+import type { Pager } from '@/lib/pagination';
+import type { Post } from '@/lib/posts';
+import { websiteSchema } from '@/lib/seo';
+import { SITE } from '@/site.config';
+import PanoramaBand from './PanoramaBand.astro';
+
+interface Props {
+  page: Pager<Post>;
+}
+
+const { page } = Astro.props;
+const first = page.currentPage === 1;
+const band = first ? await getBand() : undefined;
+const showBand = band && !band.isEmpty;
+
+// On wide screens the side column starts level with "latest", below the band:
+// the band's panel title, its gap, the panel, then the space under the band.
+const railOffset = showBand
+  ? 'calc(var(--text-panel) * 1.25 + 1rem + var(--size-panel-h) + var(--space-band))'
+  : undefined;
+---
+
+<BaseLayout
+  title={first ? undefined : `Page ${page.currentPage} of ${page.lastPage}`}
+  description={first ? SITE.description : `Older posts on ${SITE.title}, page ${page.currentPage}.`}
+  header="home"
+  word={SITE.title.toLowerCase()}
+  railOffset={railOffset}
+  schema={first ? [websiteSchema()] : []}
+>
+  {showBand && <PanoramaBand band={band} />}
+  <h2 class:list={['text-panel font-light tracking-title', showBand && 'mt-(--space-band)']}>
+    {first ? 'latest' : `page ${page.currentPage}`}
+  </h2>
+  {page.data.length ? (
+    <Timeline posts={page.data} eagerFirst={first} />
+  ) : (
+    <EmptyState>nothing written here yet.</EmptyState>
+  )}
+  <Pagination page={page} />
+  <Rail slot="rail" showIntro={first} showPinned={!first || !band?.pinned} />
+</BaseLayout>

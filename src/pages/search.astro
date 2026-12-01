@@ -1,32 +1,29 @@
 ---
 /**
- * Search, powered by Pagefind. `npm run build` indexes every post into
- * dist/pagefind/; the script below loads that index in the browser.
- * The search index only exists after a build, so search does not work in
- * `npm run dev`; use `npm run build && npm run preview` to try it.
+ * Search, powered by Pagefind. `npm run build` indexes every post into dist/pagefind/,
+ * and the script below loads that index in the browser. The index only exists after a
+ * build, so search does not work in `npm run dev`: use `npm run build && npm run preview`.
  */
-import PageIntro from '@/components/PageIntro.astro';
-import SearchBox from '@/components/SearchBox.astro';
+import SearchForm from '@/components/ui/SearchForm.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Search" description="Search the posts on Lone Voice." noindex>
-  <PageIntro title="search" />
-  <div class="mt-m md:mt-xl">
-    <SearchBox size="large" showLabel={false} id="search-page-field" />
+<BaseLayout title="Search" description="Search the posts on Lone Voice." word="search" noindex>
+  <div class="max-w-[52rem]">
+    <h1 class="sr-only">Search</h1>
+    <SearchForm size="large" id="search-page-field" />
+    <p class="mt-5 text-small text-muted empty:hidden" role="status" aria-live="polite" data-status></p>
+    <ol class="mt-5 not-empty:border-t not-empty:border-line" data-results></ol>
   </div>
-
-  <p class="mt-s text-s text-muted empty:hidden md:mt-m" role="status" aria-live="polite" data-status></p>
-  <ol class="mt-m not-empty:border-t not-empty:border-line" data-results></ol>
 
   <template data-result-template>
     <li class="border-b border-line">
-      <a class="group flex flex-col gap-2xs py-m hover:no-underline">
-        <span class="text-2xs font-semibold tracking-caps text-muted uppercase" data-date></span>
-        <span class="text-xl leading-[1.3] font-semibold group-hover:underline md:text-[1.375rem]" data-title></span>
+      <a class="group flex flex-col gap-1.5 py-6 hover:no-underline">
+        <span class="text-label font-semibold tracking-caps text-muted uppercase" data-date></span>
+        <span class="text-subhead leading-snug font-semibold group-hover:underline" data-title></span>
         <!-- Pagefind marks the matching words with <mark>: pink and semibold. -->
         <p
-          class="text-s text-body md:text-l [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-accent-text"
+          class="text-summary text-body [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-accent-text"
           data-excerpt
         ></p>
       </a>

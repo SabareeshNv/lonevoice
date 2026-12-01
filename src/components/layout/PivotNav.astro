@@ -1,0 +1,49 @@
+---
+/**
+ * The Windows Phone "pivot" menu: large thin words, the current page white and the
+ * others grey. On phones it is one row that scrolls sideways, with the last item
+ * peeking in and fading at the right edge.
+ */
+import { NAV } from '@/site.config';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+// The current item: the URL's first segment (/posts/<name>/ belongs to "posts"),
+// except home's later pages (/page/2/…), which belong to "home".
+const first = Astro.url.pathname.split('/').filter(Boolean)[0] ?? '';
+const section = first === 'page' ? '' : first;
+---
+
+<nav class={className} aria-label="Sections">
+  {/* The spacer after the last item (after:) is as wide as the fade, so it can scroll clear of it. */}
+  <ul class="scrollbar-none flex gap-x-6 overflow-x-auto text-pivot font-light tracking-title whitespace-nowrap mask-[linear-gradient(to_right,#000_calc(100%_-_3rem),transparent)] after:shrink-0 after:basis-12 md:gap-x-10 md:overflow-visible md:mask-none md:after:content-none">
+    {NAV.map((item) => (
+      <li>
+        <a
+          class="block pt-1 pb-2.5 text-muted hover:text-fg hover:no-underline aria-[current=page]:text-fg"
+          href={item.href}
+          aria-current={section === item.match ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  // On phones the menu scrolls sideways. If the current item sits in the fade at the right
+  // edge (the books page), scroll just far enough to show it. Nothing happens where it fits.
+  document.addEventListener('astro:page-load', () => {
+    const list = document.querySelector<HTMLElement>('nav[aria-label="Sections"] ul');
+    const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !current || list.scrollWidth <= list.clientWidth) return;
+    const fade = parseFloat(getComputedStyle(document.documentElement).fontSize) * 3;
+    const hidden = current.offsetLeft + current.offsetWidth - (list.scrollLeft + list.clientWidth - fade);
+    if (hidden > 0) list.scrollLeft += hidden;
+  });
+</script>

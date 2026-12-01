@@ -1,0 +1,43 @@
+---
+/**
+ * The side column ("rail"): beside the posts from laptop size up (lg), below them on
+ * smaller screens (two columns from sm). Holds, in order: the intro line (homepage
+ * only), search, the pinned post (not on the homepage, whose band already shows it),
+ * and RSS with the share buttons.
+ */
+import { getPinned } from '@/lib/posts';
+import { SITE } from '@/site.config';
+import PinnedCard from '../post/PinnedCard.astro';
+import RoundButton from '../ui/RoundButton.astro';
+import SearchForm from '../ui/SearchForm.astro';
+import ShareButtons from '../ui/ShareButtons.astro';
+
+interface Props {
+  showIntro?: boolean;
+  showPinned?: boolean;
+}
+
+const { showIntro = false, showPinned = true } = Astro.props;
+const pinned = showPinned ? await getPinned() : undefined;
+---
+
+<div class="grid gap-10 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-1 lg:gap-12">
+  {showIntro && (
+    <p class="text-lede leading-[1.45] font-light text-body before:mb-3 before:block before:h-0.75 before:w-7 before:bg-accent">
+      {SITE.intro}
+    </p>
+  )}
+  <SearchForm />
+  {pinned && (
+    <section aria-labelledby="rail-pinned">
+      <h2 id="rail-pinned" class="mb-3 text-panel font-light tracking-title">
+        pinned
+      </h2>
+      <PinnedCard post={pinned} />
+    </section>
+  )}
+  <div class="flex flex-col items-start gap-6">
+    <RoundButton href="/rss.xml" icon="rss" text="subscribe with RSS" />
+    <ShareButtons />
+  </div>
+</div>

@@ -1,0 +1,20 @@
+---
+/** "newer posts" and "older posts" round buttons under a list that spans several pages. */
+import type { Pager } from '@/lib/pagination';
+import RoundButton from './RoundButton.astro';
+
+interface Props {
+  page: Pager<unknown>;
+  label?: string;
+}
+
+const { page, label = 'More posts' } = Astro.props;
+const { prev, next } = page.url;
+---
+
+{(prev || next) && (
+  <nav class="flex flex-wrap justify-center gap-x-10 gap-y-4 pt-10 md:pt-12" aria-label={label}>
+    {prev && <RoundButton href={prev} icon="arrow-left" text="newer posts" />}
+    {next && <RoundButton href={next} icon="arrow-down" text="older posts" />}
+  </nav>
+)}

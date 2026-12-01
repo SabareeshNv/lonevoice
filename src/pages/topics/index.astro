@@ -1,54 +1,46 @@
 ---
-/** Every topic as a Windows Phone tile; the most-used get the biggest tiles. */
-import EmptyState from '@/components/EmptyState.astro';
-import PageIntro from '@/components/PageIntro.astro';
-import Sidebar from '@/components/Sidebar.astro';
+/**
+ * Every topic as a tile, most-used first. The first four get the Zune colours (gradient,
+ * magenta, deep magenta, burnt orange), the rest are grey; the first is double width.
+ * Two tiles a row on phones, three from tablet size; dense packing fills gaps.
+ */
+import Rail from '@/components/layout/Rail.astro';
+import EmptyState from '@/components/ui/EmptyState.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getTopics, tagUrl } from '@/lib/posts';
 
 const topics = await getTopics();
-const count = (n: number) => `${n} ${n === 1 ? 'post' : 'posts'}`;
-// The four most-used topics get the coloured tiles; the rest are grey.
-const tiles = [
-  'bg-zune text-on-accent',
-  'bg-accent text-on-accent',
-  'bg-accent-deep text-on-accent',
-  'bg-tile-warm text-on-accent',
-];
+const colours = ['bg-zune', 'bg-accent', 'bg-accent-deep', 'bg-accent-warm'];
 ---
 
-<BaseLayout title="Topics" description="Every topic on Lone Voice.">
-  <PageIntro
-    title="Topics"
-    hidden
-    lede="Every tag used on Lone Voice. The most-used topics get the biggest tiles."
-  />
-  {!topics.length && <EmptyState>no topics yet. they appear when a post has tags.</EmptyState>}
-  {/*
-    Two tiles a row on phones, three on tablet, four on desktop; only the first is double width.
-    Dense flow lets small tiles fill gaps left beside wide ones.
-  */}
-  <ul class="mt-m grid grid-flow-row-dense grid-cols-2 gap-2xs md:mt-xl md:grid-cols-3 md:gap-xs lg:grid-cols-4">
-    {
-      topics.map((topic, i) => (
-        <li class:list={{ 'col-span-2': i === 0 }}>
-          <a
+<BaseLayout title="Topics" description="Every topic on Lone Voice." word="topics">
+  <h1 class="sr-only">Topics</h1>
+  <p class="text-lede text-muted">Every tag used here. The most-used topics get the biggest tiles.</p>
+  {topics.length === 0 && <EmptyState>no topics yet. they appear when a post has tags.</EmptyState>}
+  <ul class="mt-6 grid grid-flow-row-dense grid-cols-2 gap-2 md:mt-8 md:grid-cols-3 md:gap-2.5">
+    {topics.map((topic, i) => (
+      <li class:list={{ 'col-span-2': i === 0 }}>
+        <a
+          class:list={[
+            'flex h-32 flex-col justify-between p-4 hover:no-underline hover:outline-2 hover:-outline-offset-2 hover:outline-accent-text md:h-44 md:p-5 xl:h-52',
+            colours[i] ?? 'bg-tile',
+          ]}
+          href={tagUrl(topic.name)}
+        >
+          <span class:list={['text-label font-semibold md:text-small', !colours[i] && 'text-muted']}>
+            {topic.posts.length} {topic.posts.length === 1 ? 'post' : 'posts'}
+          </span>
+          <span
             class:list={[
-              'flex h-30 flex-col justify-between p-s hover:no-underline hover:outline-2 hover:-outline-offset-2 hover:outline-accent-text md:h-36 lg:h-45 lg:px-[1.125rem]',
-              tiles[i] ?? 'bg-tile',
+              'leading-tight font-thin tracking-title wrap-break-word',
+              i === 0 ? 'text-title' : 'text-panel md:text-[2.125rem]',
             ]}
-            href={tagUrl(topic.name)}
           >
-            <span class:list={['text-2xs font-semibold md:text-xs', { 'text-muted': !tiles[i] }]}>
-              {count(topic.posts.length)}
-            </span>
-            <span class="text-[1.75rem] leading-[1.1] font-light tracking-[-0.02em] wrap-break-word lg:text-[2rem]">
-              #{topic.name}
-            </span>
-          </a>
-        </li>
-      ))
-    }
+            #{topic.name}
+          </span>
+        </a>
+      </li>
+    ))}
   </ul>
-  <Sidebar slot="sidebar" />
+  <Rail slot="rail" />
 </BaseLayout>

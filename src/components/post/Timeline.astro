@@ -1,0 +1,20 @@
+---
+/** A list of posts, newest first, separated by hairlines. */
+import type { Post } from '@/lib/posts';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: Post[];
+  level?: 2 | 3;
+  /** The first post's cover is the first thing seen: load it at once (only if it has one). */
+  eagerFirst?: boolean;
+}
+
+const { posts, level = 3, eagerFirst = false } = Astro.props;
+---
+
+<div>
+  {posts.map((post, i) => (
+    <PostCard post={post} level={level} eager={eagerFirst && i === 0} />
+  ))}
+</div>

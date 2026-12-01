@@ -1,0 +1,23 @@
+---
+/**
+ * One year of a list (posts, books): a giant thin year, the newest bright and older years
+ * grey, with the year's content below. Years that follow each other get space between.
+ */
+interface Props {
+  year: number | string;
+  /** An older year: shown in grey. */
+  past?: boolean;
+}
+
+const { year, past = false } = Astro.props;
+---
+
+<section class="[&+&]:mt-16 md:[&+&]:mt-20" aria-labelledby={`year-${year}`}>
+  <h2
+    id={`year-${year}`}
+    class:list={['-ms-[0.05em] text-year leading-none font-thin tracking-display', past && 'text-muted']}
+  >
+    {year}
+  </h2>
+  <slot />
+</section>

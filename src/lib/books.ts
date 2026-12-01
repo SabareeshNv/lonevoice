@@ -9,7 +9,5 @@ export const getBooks = () => getCollection('books');
 export async function getBooksByYear() {
   const books = await getBooks();
   const years = Map.groupBy(books, (book) => book.data.year);
-  return [...years]
-    .sort(([a], [b]) => b - a)
-    .map(([year, items]) => ({ year, books: items }));
+  return [...years].sort(([a], [b]) => b - a).map(([year, items]) => ({ year, books: items }));
 }

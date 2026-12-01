@@ -1,0 +1,27 @@
+---
+/** The web page a link post is about: a magenta tile with a link icon, the page's title and its site. */
+import { linkHost } from '@/lib/posts';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  url: string;
+  title?: string;
+}
+
+const { url, title } = Astro.props;
+const host = linkHost(url);
+---
+
+<a
+  class="group flex items-stretch border border-line transition-colors hover:border-accent-text hover:no-underline"
+  href={url}
+  rel="external"
+>
+  <span class="grid w-16 shrink-0 place-items-center bg-accent md:w-22" aria-hidden="true">
+    <Icon name="link" size={26} />
+  </span>
+  <span class="flex min-w-0 flex-col justify-center gap-0.5 px-4 py-3 md:px-6 md:py-4">
+    <span class="text-ui leading-snug font-semibold wrap-anywhere group-hover:underline">{title ?? host}</span>
+    {title && <span class="text-small text-muted">{host}</span>}
+  </span>
+</a>

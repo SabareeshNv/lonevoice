@@ -1,25 +1,29 @@
 # Lone Voice
 
-A personal microblog at [lonevoice.pages.dev](https://lonevoice.pages.dev), styled after the Zune HD and Windows Phone: black pages, large thin type, a pivot menu and pink-to-orange accents.
+An anonymous personal microblog at [lonevoice.pages.dev](https://lonevoice.pages.dev), inspired by the Zune HD and Windows Phone: black pages, giant thin words, a pivot menu, round buttons, square tiles and pink-to-orange accents. The look is called "quiet panorama": calm pages for reading, with a giant faint word behind every page and a sideways band of panels on the homepage.
 
-It is a static site built with [Astro](https://astro.build) and plain modern CSS (grid, flexbox, custom properties). It has no CSS framework and ships almost no JavaScript. The only script is search, which uses [Pagefind](https://pagefind.app).
+It is a static site built with [Astro 7](https://astro.build), [Tailwind CSS v4](https://tailwindcss.com) and TypeScript. It ships almost no JavaScript: search ([Pagefind](https://pagefind.app)), the share buttons, the menu's scroll-into-view, and Astro's page transitions.
 
 ```sh
 npm install
-npm run dev       # http://localhost:4321 (drafts visible; search is not)
-npm run build     # type-check, build to dist/, then build the search index
-npm run preview   # serve dist/ — use this to try search
+npm run dev           # http://localhost:4321 (drafts visible; search is not)
+npm run build         # type-check, build to dist/, then build the search index
+npm run preview       # serve dist/ — use this to try search
+npm run format        # tidy the code (Prettier, with Tailwind class sorting)
+npm run test:pages    # check every built page at five widths and save screenshots
 ```
+
+`test:pages` needs a Chromium browser for Playwright. On a new computer, run `npx playwright-core install chromium` once.
 
 ## Writing a post
 
-Each post is a Markdown file in `src/content/posts/`. The file name becomes the URL: `slow-web.md` → `/posts/slow-web/`.
+Each post is a Markdown file in `src/content/posts/`. The file name becomes the address: `slow-web.md` → `/posts/slow-web/`. Any name works.
 
 Only `date` is required:
 
 ```md
 ---
-date: 2026-11-21T11:15:00+05:30
+date: 2026-11-21T11:15:00
 ---
 
 A short note. Most posts look like this.
@@ -29,144 +33,103 @@ Everything else is optional and can be combined:
 
 ```md
 ---
-date: 2026-11-21T21:42:00+05:30
+date: 2026-11-21T21:42:00
 title: Starting this blog
 description: One-line summary shown on the timeline (else the opening text is used).
 cover: ../../assets/covers/hills-dusk.jpg
-coverAlt: Layered hills at dusk.        # required when there is a cover
+coverAlt: Layered hills at dusk. # required when there is a cover
 tags: [meta, astro]
-link: https://example.com/article       # a page the post is about → link card
-linkTitle: The article's title          # optional; otherwise the site address shows
-pinned: true                            # show in the sidebar's “pinned” slot
-updated: 2026-12-01                     # when meaningfully edited
-draft: true                             # only visible in `npm run dev`
+link: https://example.com/article # a page the post is about → link card
+linkTitle: The article's title # optional; otherwise the site address shows
+pinned: true # shown on the homepage band and in the side column
+updated: 2026-12-01 # when meaningfully edited
+draft: true # only visible in `npm run dev`
 ---
 ```
 
+Write times as the clock time in India: the site reads every date as India time.
+
 What a post has decides how it looks on the timeline:
 
-| The post has      | On the timeline                                        |
-| ----------------- | ------------------------------------------------------ |
-| title             | Title, summary, “continue reading”, tags               |
-| title and cover   | The same, with the cover as a thumbnail beside it      |
-| cover, no title   | A photo post: the picture full width, then the text    |
-| neither           | A note: the full text                                  |
-| `link` (with any of the above) | A link card under the text, to the page the post is about |
+| The post has                   | On the timeline                                                |
+| ------------------------------ | -------------------------------------------------------------- |
+| title and cover                | The cover, with the title inside its bottom edge, then summary |
+| title                          | Title and summary                                              |
+| cover, no title                | A photo post: the picture, then its text                       |
+| neither                        | A note: the whole text, a little larger                        |
+| `link` (with any of the above) | A link card under the text                                     |
 
-Put cover images in `src/assets/covers/`. Astro resizes them and converts them to WebP at build time.
+Every post ends with its tags and "continue reading" (or "view post").
 
-**Pictures inside a post:** put the image in `src/assets/` and write it in Markdown. Add the caption in quotes after the path and it appears under the picture:
+Put cover pictures in `src/assets/covers/`, at least 1600 pixels wide. Astro makes smaller copies for phones.
+
+**Pictures inside a post:** put the picture in `src/assets/` and write it in Markdown. A caption in quotes after the path appears under the picture:
 
 ```md
-![A narrow lane](../../assets/covers/lane.jpg "The lane behind the market, seven in the morning.")
+![A narrow lane](../../assets/covers/lane.jpg 'The lane behind the market, seven in the morning.')
 ```
 
-Footnotes (`[^1]`), tables, quotes, lists and code blocks are styled for reading. If the newest post has a cover, its picture loads first on the homepage; if it doesn't, nothing is loaded early.
+Footnotes (`[^1]`), tables, quotes, lists and code are styled for reading.
 
 ## Writing from a phone
 
-The site can be edited with **Pages CMS**, a free web app, so you can write a post on your phone and publish it without a laptop. The settings are in `.pages.yml`.
+The site can be edited with **Pages CMS**, a free web app, so you can write and publish from your phone. Its settings are in `.pages.yml`.
 
 1. Open [app.pagescms.org](https://app.pagescms.org) and sign in with GitHub.
 2. Install the GitHub App on this repository when asked.
 3. Open the repository, choose **Posts**, tap **Add**, fill in the form and save.
 
-Saving on the `main` branch publishes the post in about a minute. Use the **Draft** switch for anything unfinished. The same editor has a **Books** list for the books page. Cover pictures should be at least 1600 pixels wide.
+Saving on the `main` branch publishes the post in about a minute. Use the **Draft** switch for anything unfinished. The **Books** list feeds the books page.
 
 ## Pages
 
-| URL                  | Page                                                   |
-| -------------------- | ------------------------------------------------------ |
-| `/`                  | All posts, newest first, 10 per page (`/page/2/`, `/page/3/`, …) |
-| `/posts/<name>/`     | One post, with links to the older and newer posts       |
-| `/topics/`           | Every tag as a tile, the most used first               |
-| `/topics/<tag>/`     | The posts with that tag                                |
-| `/archive/`          | Every post by year and month                           |
-| `/about/`            | About the blog (`src/pages/about.astro`)               |
-| `/search/?q=…`       | Search results                                         |
-| `/content-policy/`, `/privacy-policy/` | The policies (placeholder text to replace) |
-| `/rss.xml`           | RSS feed: full posts, with cover images and links      |
+| Address                                           | Page                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `/`                                               | The band (pinned, photos, topics, reading), then the latest posts (`/page/2/`…) |
+| `/posts/`                                         | Every post by year and month, 20 per page (`/posts/page/2/`…)                   |
+| `/posts/<name>/`                                  | One post, with the older and newer posts                                        |
+| `/topics/`, `/topics/<tag>/`                      | Every tag as a tile; the posts with one tag                                     |
+| `/books/`                                         | Books read, by year (`src/content/books.yaml`)                                  |
+| `/search/?q=…`                                    | Search                                                                          |
+| `/about/`, `/content-policy/`, `/privacy-policy/` | About the blog and the policies                                                 |
+| `/rss.xml`                                        | RSS feed: full posts, with covers and links                                     |
 
 ## Changing things
 
-- **Site address (domain):** `url` in `src/site.config.ts`. It is the only place the domain is written: canonical links, the sitemap, `robots.txt`, RSS and structured data all read it. Change it when you move to your own domain.
-- **Site name, tagline, intro tile text, page size, time zone, menu, footer links:** `src/site.config.ts`.
-- **Colours, type sizes, spacing, widths:** `src/styles/tokens.css`. It is the Tailwind theme: every class the components use (`text-muted`, `mt-m`, `text-post-title`…) comes from these values, so a change there applies everywhere.
-- **Light theme:** every colour already has a light value. In `tokens.css`, change `color-scheme: dark` to `color-scheme: dark light` to follow the reader's system setting.
+- **Site address:** `url` in `src/site.config.ts`, the only place it is written.
+- **Name, tagline, intro line, posts per page, time zone, menu, footer links:** `src/site.config.ts`.
+- **Colours, type sizes, spacing:** `src/styles/theme.css`. It is the Tailwind theme, so every class in the components (`text-muted`, `text-title`, `bg-accent`) comes from it.
+- **The text of posts (Markdown):** the `.prose` styles in `src/styles/global.css`.
 
 ## How the code is organised
 
 ```
 src/
-  site.config.ts        site settings
-  content.config.ts     the post schema
-  content/posts/        the posts (Markdown)
-  assets/covers/        cover images
+  site.config.ts          site settings, menu, footer links
+  content.config.ts       what a post and a book may contain
+  content/posts/          the posts (Markdown)
+  content/books.yaml      the books list
+  assets/                 cover and book pictures
   styles/
-    tokens.css          design tokens (the Tailwind theme): colour, type, space, layout
-    global.css          Tailwind, base typography, the tap / page-wrap / bg-zune utilities
-  lib/
-    posts.ts            loading, sorting, grouping and summarising posts
-    format.ts           date formatting
-  layouts/
-    BaseLayout.astro    <head>, header, main (+ optional sidebar), footer
-    PageLayout.astro    single-column text pages (About, policies)
-  components/           one component per piece of the design
-  pages/                one file per route
+    theme.css             design tokens = the Tailwind theme (five breakpoints, colours, sizes)
+    global.css            Tailwind, base styles, .prose, custom utilities
+    transitions.css       page-change and scroll motion
+  lib/                    posts, dates, pagination, SEO, band, books, image sizes
+  layouts/                BaseLayout (every page), PageLayout (About, policies)
+  components/
+    layout/               head, header with panorama word, pivot menu, footer, side column
+    home/                 the homepage band and listing
+    post/                 timeline card, date, link card, pinned card, cover flight
+    lists/                posts list, year headings
+    ui/                   round button, share buttons, search form, tags, pagination, icons
+  pages/                  one file per address
+scripts/check-pages.ts    the page checker (npm run test:pages)
 ```
 
-Each component keeps its markup, styled with Tailwind CSS classes, and its script (if any) in one `.astro` file, so changing a piece of the design means editing one file. Only `Prose` (the text of posts, which comes from Markdown) keeps its own CSS. Global CSS is limited to the tokens, base typography and three small utilities.
+Each component keeps its markup, Tailwind classes and any script in one `.astro` file.
 
-| Component          | What it draws                                                  |
-| ------------------ | -------------------------------------------------------------- |
-| `SiteHeader`       | The giant homepage name or the compact one, the search button and the menu |
-| `ZuneArt`          | The pink-to-orange angled shapes behind the header             |
-| `PivotNav`         | The menu: current page white, others grey                      |
-| `PostCard`         | One post on a timeline (title / thumbnail / photo / note)      |
-| `PostDate`         | The date: one small line on phones, the stacked block on wider screens |
-| `Timeline`         | A list of `PostCard`s                                          |
-| `Sidebar`          | Intro tile, search, pinned post, RSS                           |
-| `SearchBox`        | The search form (works without JavaScript)                     |
-| `PinnedCard`       | The pinned post on the gradient card                           |
-| `PageIntro`        | The large title, back link and lede on inner pages             |
-| `Prose`            | Typography for post bodies and text pages                      |
-| `RoundButton`      | The round outlined Windows Phone button                        |
-| `TagList`, `Pagination`, `Icon`, `SiteFooter`, `BaseHead` | As named |
-
-### CSS conventions
-
-- **Tailwind CSS v4.** Classes without a prefix are the mobile layout (under 768 px, one column); `md:` switches to tablet (768–1023 px: posts plus a narrow 240 px sidebar) and `lg:` to desktop (1024 px and up: posts plus a 320 px sidebar). Sizes that differ are tokens in `tokens.css`.
-- **Tokens only.** Tailwind's default theme is switched off, so only the site's own colours, font sizes and spacing exist as classes. Some tokens change value at 48rem, so components often need no `md:` class at all.
-- **Flexbox/grid with `gap`** for layout.
-- **Accessible by default:** real links and buttons, visible focus outlines, a skip link, labelled icons, and `prefers-reduced-motion` respected.
-
-## SEO
-
-- **Every page:** a unique `<title>` and description, a canonical link, Open Graph and Twitter tags for link previews, and a robots tag. URLs always end with `/`, so each page has one address.
-- **Link previews:** a post with a cover uses it, cropped to 1200×630. Other pages use `public/og-default.jpg`.
-- **Structured data (JSON-LD):** the homepage describes the site and its search box (`WebSite`); each post is a `BlogPosting` (headline, dates, image, tags) with breadcrumbs; topic pages have breadcrumbs. See `src/lib/seo.ts`.
-- **Crawling:** `sitemap-index.xml` lists every page except search; `robots.txt` (generated by `src/pages/robots.txt.ts`) points to it. Search results and the 404 page are `noindex`.
-- **Edited posts:** add `updated: 2026-12-01` to a post's front matter. It shows “updated …” under the title and is sent to search engines as the modified date.
-- **After launch:** add the site to [Google Search Console](https://search.google.com/search-console) and Bing Webmaster Tools and submit `/sitemap-index.xml`.
-
-## Motion
-
-Page changes use Astro's view transitions (`<ClientRouter />` in `BaseHead.astro`) and are kept small:
-
-- **Content:** like Windows 10 Mobile, the old page content fades out and nudges away while the new content slides in from the right (from the left when you go back) and fades in.
-- **Cover:** opening a post that has a cover moves the picture from its card to the top of the post page, and back again.
-- **Header, sidebar and footer:** stay put.
-
-| File | What it does |
-| --- | --- |
-| `src/lib/transitions.ts` | The content animation and the shared cover name |
-| `src/styles/transitions.css` | Keyframes and timings |
-| `src/components/CoverFlight.astro` | Names the cover that travels |
-
-All page animation is off for readers who set “reduce motion”; browsers without the View Transitions API load pages normally. The cover on a card and on its post page must have the same shape, or the picture would visibly zoom as it moves.
-
-Scripts in pages run only once with the client router, so page set-up belongs in an `astro:page-load` listener (see `src/pages/search.astro`).
+**Five layouts, mobile first.** Classes without a prefix are for phones. `sm:` (640 px), `md:` (768 px), `lg:` (1024 px) and `xl:` (1440 px) apply from that width up. Larger text grows smoothly with the screen, so most text needs no prefix at all.
 
 ## Deploying
 
-The site is fully static. On Cloudflare Pages, set the build command to `npm run build` and the output directory to `dist`.
+Cloudflare Pages builds `main` with `npm run build` and serves `dist/`. Node 22 (see `.nvmrc`).

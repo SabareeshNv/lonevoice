@@ -1,0 +1,66 @@
+---
+/**
+ * Round buttons that share the current page on Facebook, X, Telegram and WhatsApp,
+ * with a small "share" label. No trackers or third-party scripts: a tap opens the
+ * service's own share page in a new tab, which builds its preview from the page's
+ * Open Graph tags.
+ *
+ * Buttons, not links, on purpose: ad blockers (Brave Shields, uBlock Origin) hide any
+ * link whose address starts with a known share address. The address is only built in
+ * the script below, when a button is tapped. Never put a share address in an href.
+ */
+import { SITE } from '@/site.config';
+import type { IconName } from './Icon.astro';
+import RoundButton from './RoundButton.astro';
+
+interface Props {
+  /** `stack`: the label above the row. `inline`: the label beside it. */
+  layout?: 'stack' | 'inline';
+}
+
+const { layout = 'stack' } = Astro.props;
+// One share row per page (the rail, or the end of a post, or About), so a fixed id is safe.
+const id = 'share-label';
+
+const services: { id: string; name: string; icon: IconName }[] = [
+  { id: 'facebook', name: 'Facebook', icon: 'facebook' },
+  { id: 'x', name: 'X', icon: 'x' },
+  { id: 'telegram', name: 'Telegram', icon: 'telegram' },
+  { id: 'whatsapp', name: 'WhatsApp', icon: 'whatsapp' },
+];
+---
+
+<div class:list={['flex', layout === 'stack' ? 'flex-col gap-2.5' : 'items-center gap-4']} data-site={SITE.url}>
+  <p id={id} class="text-ui">
+    share
+  </p>
+  <ul class="flex flex-wrap gap-2.5" aria-labelledby={id}>
+    {services.map((s) => (
+      <li>
+        <RoundButton share={s.id} icon={s.icon} label={`Share on ${s.name}`} />
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  // One listener for every share button on every page. The address is read when a
+  // button is tapped, so it is always the page being shown.
+  const targets: Record<string, (url: string) => string> = {
+    facebook: (url) => `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+    x: (url) => `https://x.com/intent/tweet?url=${url}`,
+    telegram: (url) => `https://t.me/share/url?url=${url}`,
+    whatsapp: (url) => `https://wa.me/?text=${url}`,
+  };
+
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('button[data-share]');
+    if (!button) return;
+    const build = targets[button.dataset.share ?? ''];
+    const site = button.closest<HTMLElement>('[data-site]')?.dataset.site;
+    if (!build || !site) return;
+    // The public address, even on a preview site, so the shared link is the real one.
+    const page = encodeURIComponent(new URL(location.pathname, site).href);
+    window.open(build(page), '_blank', 'noopener,noreferrer');
+  });
+</script>

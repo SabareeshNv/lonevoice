@@ -1,31 +1,34 @@
 ---
-import RoundButton from '@/components/RoundButton.astro';
-import ShareLinks from '@/components/ShareLinks.astro';
+import RoundButton from '@/components/ui/RoundButton.astro';
+import ShareButtons from '@/components/ui/ShareButtons.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { SITE } from '@/site.config';
 ---
 
-<PageLayout title="About" description={`About ${SITE.title}.`} hideTitle>
-  <p class="mb-l text-2xl font-light leading-[1.4] md:mb-xl md:text-3xl" slot="lead">{SITE.intro}</p>
+<PageLayout title="About" description={`About ${SITE.title}.`} word="about" hideTitle>
+  <p class="text-intro leading-[1.35] font-thin" slot="lead">
+    {SITE.intro}
+  </p>
 
   <p>
-    Lone Voice is a place for the things that don't fit anywhere else: ideas I haven't finished thinking, and
-    feelings I haven't quite found the words for. Writing them down is how I work out what I think.
+    Lone Voice is a place for the things that don't fit anywhere else: ideas I haven't finished thinking, and feelings I
+    haven't quite found the words for. Writing them down is how I work out what I think.
   </p>
   <p>
-    Most posts are short notes. Now and then there is a longer piece, a photo, or a link to something worth
-    reading, and the <a href="/books/">books</a> page keeps a list of what I have read, year by year. Posts are
-    gathered by <a href="/topics/">topic</a>, and the <a href="/posts/">posts</a> page lists all of them in order.
-    There is no schedule: I write when there is something to say.
+    Most posts are short notes. Now and then there is a longer piece, a photo, or a link to something worth reading, and
+    the <a href="/books/">books</a> page keeps a list of what I have read, year by year. Posts are gathered by{' '}
+    <a href="/topics/">topic</a>, and the <a href="/posts/">posts</a> page lists all of them in order. There is no
+    schedule: I write when there is something to say.
   </p>
   <p>
     This blog is anonymous on purpose. There is no name, no photo and no byline, only the writing. There are no
     comments, accounts or advertisements, and the site doesn't track its readers. To read more, see the{' '}
-    <a href="/privacy-policy/">privacy policy</a> and the{' '}
-    <a href="/content-policy/">content policy</a>.
+    <a href="/privacy-policy/">privacy policy</a> and the <a href="/content-policy/">content policy</a>.
   </p>
 
-  <h2>follow along</h2>
-  <RoundButton href="/rss.xml" icon="rss" text="subscribe with RSS" />
-  <ShareLinks />
+  <h2 class="text-panel font-light tracking-title">follow along</h2>
+  <div class="flex flex-col items-start gap-6">
+    <RoundButton href="/rss.xml" icon="rss" text="subscribe with RSS" />
+    <ShareButtons />
+  </div>
 </PageLayout>

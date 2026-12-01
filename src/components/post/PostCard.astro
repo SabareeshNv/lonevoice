@@ -1,0 +1,123 @@
+---
+/**
+ * One post on a timeline. Its shape follows what the post has:
+ * - title and cover → the cover with the title inside its bottom edge, then the summary
+ * - title only      → the title, then the summary
+ * - cover only      → a photo post: the picture, then its text as a caption
+ * - neither         → a note: the whole text, larger
+ * A link card follows when the post has a link. Every post ends with its tags on the
+ * left and a way in on the right ("continue reading", or "view post" for notes and photos).
+ *
+ * Phones: the date is one small line above the post. Tablet and up: the Zune date
+ * block sits in its own column, with a thin line between it and the post.
+ */
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { fullDate } from '@/lib/format';
+import { CARD_COVER_SIZES, COVER_WIDTHS } from '@/lib/images';
+import { isPhoto, postUrl, summary, type Post } from '@/lib/posts';
+import Icon from '../ui/Icon.astro';
+import TagList from '../ui/TagList.astro';
+import LinkCard from './LinkCard.astro';
+import PostDate from './PostDate.astro';
+
+interface Props {
+  post: Post;
+  /** The heading level of the title: h3 under a "latest" heading, h2 under a page's h1. */
+  level?: 2 | 3;
+  /** Load the cover at once (the first post on the homepage, and only if it has a cover). */
+  eager?: boolean;
+}
+
+const { post, level = 3, eager = false } = Astro.props;
+const { title, cover, coverAlt, tags, date, link, linkTitle } = post.data;
+const url = postUrl(post);
+const photo = isPhoto(post);
+const Heading = `h${level}` as 'h2' | 'h3';
+const loading = eager && cover ? ({ loading: 'eager', fetchpriority: 'high' } as const) : {};
+const { Content } = title ? { Content: null } : await render(post);
+// The text of notes and photo posts: pink underlined links, a little space between paragraphs.
+const markdown = '[&_a]:text-accent-text [&_a]:underline [&_p+p]:mt-3';
+const titleType = 'text-card leading-snug font-semibold tracking-tight';
+---
+
+<article
+  class="border-b border-line py-7 md:grid md:grid-cols-[4rem_minmax(0,1fr)] md:py-0 xl:grid-cols-[4.5rem_minmax(0,1fr)]"
+  data-post-id={post.id}
+>
+  <PostDate date={date} class="md:py-8 xl:py-9" />
+  <div class="mt-3 flex flex-col gap-4 md:mt-0 md:border-l md:border-line md:pt-8 md:pb-9 md:ps-7 xl:pt-9 xl:pb-11 xl:ps-9">
+    {title && cover ? (
+      // The title and the cover share one grid cell; the title sits at the cover's bottom edge.
+      <div class="grid grid-cols-[minmax(0,1fr)]">
+        <a
+          class="relative col-start-1 row-start-1 block aspect-card overflow-hidden bg-tile"
+          href={url}
+          tabindex="-1"
+          aria-hidden="true"
+          data-cover
+        >
+          <Image
+            class="size-full object-cover"
+            src={cover}
+            alt=""
+            width={1280}
+            widths={COVER_WIDTHS}
+            sizes={CARD_COVER_SIZES}
+            {...loading}
+          />
+          {/* The dark fade behind the title is part of the picture, so it travels with it.
+                Its height comes from an invisible copy of the title: keep the two copies' type the same. */}
+          <span class="absolute inset-x-0 bottom-0 bg-linear-to-t from-[rgb(0_0_0/0.9)] via-[rgb(0_0_0/0.6)] via-55% to-transparent pt-12 pr-6 pb-4">
+            <span class:list={['invisible block', titleType]}>{title}</span>
+          </span>
+        </a>
+        <Heading class:list={['z-1 col-start-1 row-start-1 self-end', titleType]}>
+          <a
+            class="block pt-2 pr-6 pb-4 text-fg text-shadow-[0_1px_14px_rgb(0_0_0/0.55)] hover:no-underline"
+            href={url}
+          >
+            {title}
+          </a>
+        </Heading>
+      </div>
+    ) : title ? (
+      <Heading class={titleType}>
+        <a class="tap block" href={url}>
+          {title}
+        </a>
+      </Heading>
+    ) : photo && cover ? (
+      <a class="block overflow-hidden bg-tile" href={url} data-cover>
+        <Image
+          class="aspect-card w-full object-cover"
+          src={cover}
+          alt={coverAlt ?? ''}
+          width={1280}
+          widths={COVER_WIDTHS}
+          sizes={CARD_COVER_SIZES}
+          {...loading}
+        />
+      </a>
+    ) : null}
+    {title && <p class="text-summary text-body">{summary(post)}</p>}
+    {Content && (
+      <div class:list={[markdown, photo ? 'text-summary text-body' : 'text-note leading-normal']}>
+        <Content />
+      </div>
+    )}
+    {link && <LinkCard url={link} title={linkTitle} />}
+    <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+      <TagList tags={tags} />
+      {/* White, not pink: pink marks topics, white marks the way into the post. */}
+      <a
+        class="tap group ms-auto inline-flex items-center gap-1.5 text-small font-semibold whitespace-nowrap"
+        href={url}
+      >
+        {title ? 'continue reading' : 'view post'}
+        <span class="sr-only">: {title ?? fullDate(date)}</span>
+        <Icon name="arrow-right" size={16} class="transition-transform group-hover:translate-x-1" />
+      </a>
+    </div>
+  </div>
+</article>

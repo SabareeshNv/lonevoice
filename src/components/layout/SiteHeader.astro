@@ -1,0 +1,58 @@
+---
+/**
+ * The page header: the site's name, the round search button and the pivot menu, in
+ * front of the giant faint panorama word that names the page ("lone voice" on the
+ * homepage, "posts" on a post…). The homepage also shows the tagline and a small
+ * gradient mark under the menu. Never animated between pages.
+ */
+import { SITE } from '@/site.config';
+import RoundButton from '../ui/RoundButton.astro';
+import PivotNav from './PivotNav.astro';
+
+interface Props {
+  variant?: 'home' | 'page';
+  /** The giant faint word behind the header. */
+  word: string;
+}
+
+const { variant = 'page', word } = Astro.props;
+const home = variant === 'home';
+const NameTag = home ? 'h1' : 'p';
+const onSearch = Astro.url.pathname.startsWith('/search');
+---
+
+{/* overflow-x-clip: the giant word runs off the right edge without making the page scroll sideways. */}
+<header class="relative overflow-x-clip">
+  <p
+    class:list={[
+      'panorama-drift pointer-events-none absolute -left-2 text-panorama leading-none font-thin tracking-display whitespace-nowrap text-ghost select-none md:left-[calc(var(--spacing-gutter)-0.06em)] xl:left-12',
+      home ? 'top-16 md:top-14 xl:top-10' : 'top-8 md:top-6 xl:top-2',
+    ]}
+    aria-hidden="true"
+  >
+    {word}
+  </p>
+
+  <div class="wrap relative pt-5 md:pt-8 xl:pt-10">
+    <div class="flex items-center justify-between gap-4">
+      <NameTag class="text-brand leading-none font-light tracking-title">
+        <a class="tap hover:no-underline" href="/">
+          {SITE.title.toLowerCase()}
+        </a>
+      </NameTag>
+      <RoundButton href="/search/" icon="search" label="Search" current={onSearch} />
+    </div>
+
+    {home ? (
+      <div class="mt-(--text-panorama) lg:mt-[calc(var(--text-panorama)*0.7)] lg:flex lg:items-end lg:justify-between lg:gap-8 xl:mt-[calc(var(--text-panorama)*0.6)]">
+        <p class="text-lede text-muted lg:order-last lg:mb-5">{SITE.tagline}</p>
+        <div class="mt-4 lg:mt-0">
+          <PivotNav />
+          <div class="bg-mark h-0.75 w-10 xl:w-14" aria-hidden="true" />
+        </div>
+      </div>
+    ) : (
+      <PivotNav class="mt-[calc(var(--text-panorama)*0.5)] xl:mt-[calc(var(--text-panorama)*0.42)]" />
+    )}
+  </div>
+</header>
