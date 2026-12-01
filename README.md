@@ -91,7 +91,7 @@ Saving on the `main` branch publishes the post in about a minute. Use the **Draf
 
 - **Site address (domain):** `url` in `src/site.config.ts`. It is the only place the domain is written: canonical links, the sitemap, `robots.txt`, RSS and structured data all read it. Change it when you move to your own domain.
 - **Site name, tagline, intro tile text, page size, time zone, menu, footer links:** `src/site.config.ts`.
-- **Colours, type sizes, spacing, widths:** `src/styles/tokens.css`. Every component uses these custom properties, so a change there applies everywhere.
+- **Colours, type sizes, spacing, widths:** `src/styles/tokens.css`. It is the Tailwind theme: every class the components use (`text-muted`, `mt-m`, `text-post-title`…) comes from these values, so a change there applies everywhere.
 - **Light theme:** every colour already has a light value. In `tokens.css`, change `color-scheme: dark` to `color-scheme: dark light` to follow the reader's system setting.
 
 ## How the code is organised
@@ -103,8 +103,8 @@ src/
   content/posts/        the posts (Markdown)
   assets/covers/        cover images
   styles/
-    tokens.css          design tokens: colour, type, space, layout
-    global.css          reset, base typography, .container, .visually-hidden
+    tokens.css          design tokens (the Tailwind theme): colour, type, space, layout
+    global.css          Tailwind, base typography, the tap / page-wrap / bg-zune utilities
   lib/
     posts.ts            loading, sorting, grouping and summarising posts
     format.ts           date formatting
@@ -115,7 +115,7 @@ src/
   pages/                one file per route
 ```
 
-Each component keeps its markup, its styles (scoped with `<style>`) and its script (if any) in one `.astro` file, so changing a piece of the design means editing one file. Global CSS is limited to the tokens, a reset and two utilities.
+Each component keeps its markup, styled with Tailwind CSS classes, and its script (if any) in one `.astro` file, so changing a piece of the design means editing one file. Only `Prose` (the text of posts, which comes from Markdown) keeps its own CSS. Global CSS is limited to the tokens, base typography and three small utilities.
 
 | Component          | What it draws                                                  |
 | ------------------ | -------------------------------------------------------------- |
@@ -135,9 +135,9 @@ Each component keeps its markup, its styles (scoped with `<style>`) and its scri
 
 ### CSS conventions
 
-- **Mobile first, three sizes.** Base styles are the mobile layout (under 768 px, one column). `@media (width >= 48rem)` switches to tablet (768–1023 px: posts plus a narrow 240 px sidebar) and `@media (width >= 64rem)` to desktop (1024 px and up: posts plus a 320 px sidebar). Sizes that differ are tokens in `tokens.css`.
-- **Tokens only.** Colours, font sizes and spacing come from `tokens.css`. Some tokens change value at 48rem, so components often need no media query at all.
-- **Logical properties** (`margin-block-start`, `padding-inline`) and **flexbox/grid with `gap`** for layout.
+- **Tailwind CSS v4.** Classes without a prefix are the mobile layout (under 768 px, one column); `md:` switches to tablet (768–1023 px: posts plus a narrow 240 px sidebar) and `lg:` to desktop (1024 px and up: posts plus a 320 px sidebar). Sizes that differ are tokens in `tokens.css`.
+- **Tokens only.** Tailwind's default theme is switched off, so only the site's own colours, font sizes and spacing exist as classes. Some tokens change value at 48rem, so components often need no `md:` class at all.
+- **Flexbox/grid with `gap`** for layout.
 - **Accessible by default:** real links and buttons, visible focus outlines, a skip link, labelled icons, and `prefers-reduced-motion` respected.
 
 ## SEO

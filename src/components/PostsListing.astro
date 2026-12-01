@@ -35,18 +35,29 @@ const description = first
     years.map(({ year, months }) => (
       <YearSection year={year} past={year !== latestYear}>
         {months.map(({ month, posts }) => (
-          <section class="month" aria-label={`${month} ${year}`}>
-            <h3 class="month-title">{month}</h3>
-            <ul class="rows">
+          <section class="mt-l md:mt-xl" aria-label={`${month} ${year}`}>
+            <h3 class="mb-xs text-2xl font-light md:mb-s md:text-3xl">{month}</h3>
+            <ul class="border-t border-line">
               {posts.map((post) => {
                 const { day, month: mon } = dateParts(post.data.date);
                 return (
-                  <li>
-                    <a href={postUrl(post)}>
-                      <time datetime={post.data.date.toISOString()}>
+                  <li class="border-b border-line">
+                    <a
+                      class="group flex items-baseline gap-s py-[0.875rem] hover:no-underline md:gap-m md:py-s"
+                      href={postUrl(post)}
+                    >
+                      <time
+                        class="w-13 shrink-0 text-2xs font-semibold tracking-caps text-muted md:w-16 md:text-xs"
+                        datetime={post.data.date.toISOString()}
+                      >
                         {day} {mon}
                       </time>
-                      <span class:list={['name', { untitled: !post.data.title }]}>{displayTitle(post)}</span>
+                      <span
+                        class:list={[
+                          'text-m leading-[1.45] group-hover:underline md:text-[1.125rem]',
+                          post.data.title ? 'font-semibold' : 'font-normal text-body',
+                        ]}
+                      >{displayTitle(post)}</span>
                     </a>
                   </li>
                 );
@@ -60,85 +71,3 @@ const description = first
   <Pagination page={page} label="More archive pages" />
   <Sidebar slot="sidebar" />
 </BaseLayout>
-
-<style>
-  .month {
-    margin-block-start: var(--spacing-l);
-  }
-
-  .month-title {
-    margin-block-end: var(--spacing-xs);
-    font-size: var(--text-2xl);
-    font-weight: var(--font-weight-light);
-  }
-
-  .rows {
-    padding: 0;
-    list-style: none;
-    border-top: var(--border-thin);
-  }
-
-  .rows li {
-    border-bottom: var(--border-thin);
-  }
-
-  .rows a {
-    display: flex;
-    gap: var(--spacing-s);
-    align-items: baseline;
-    padding-block: 0.875rem;
-  }
-
-  .rows a:hover {
-    text-decoration: none;
-  }
-
-  .rows a:hover .name {
-    text-decoration: underline;
-  }
-
-  time {
-    flex-shrink: 0;
-    width: 3.25rem;
-    font-size: var(--text-2xs);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--tracking-caps);
-    color: var(--color-muted);
-  }
-
-  .name {
-    font-size: var(--text-m);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.45;
-  }
-
-  .untitled {
-    font-weight: var(--font-weight-normal);
-    color: var(--color-body);
-  }
-
-  @media (min-width: 48rem) {
-    .month {
-      margin-block-start: var(--spacing-xl);
-    }
-
-    .month-title {
-      margin-block-end: var(--spacing-s);
-      font-size: var(--text-3xl);
-    }
-
-    .rows a {
-      gap: var(--spacing-m);
-      padding-block: var(--spacing-s);
-    }
-
-    time {
-      width: 4rem;
-      font-size: var(--text-xs);
-    }
-
-    .name {
-      font-size: 1.125rem;
-    }
-  }
-</style>

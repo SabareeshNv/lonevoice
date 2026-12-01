@@ -46,6 +46,8 @@ const schema = [
     [heading, postUrl(post)],
   ]),
 ];
+const tile =
+  'flex flex-col gap-2xs bg-tile px-[1.375rem] py-m hover:no-underline hover:outline-2 hover:-outline-offset-2 hover:outline-accent-text';
 ---
 
 <BaseLayout
@@ -59,26 +61,29 @@ const schema = [
   tags={tags}
   schema={schema}
 >
-  <article class="article" data-pagefind-body data-pagefind-meta={`date:${shortDate(date)}`}>
+  {/* Tablets and up: date block on the left, a thin divider, then the post. `article` is how CoverFlight finds the cover. */}
+  <article
+    class="article md:grid md:grid-cols-[var(--size-date-column)_minmax(0,1fr)]"
+    data-pagefind-body data-pagefind-meta={`date:${shortDate(date)}`}>
     <div data-pagefind-ignore>
       <PostDate date={date} />
     </div>
-    <div class="body">
-      <header class="head">
+    <div class="mt-xs flex flex-col gap-m md:m-0 md:border-l md:border-line md:ps-post-gutter">
+      <header class="flex flex-col gap-xs md:gap-s">
         {
           title ? (
-            <h1 class="title" data-pagefind-meta="title">
+            <h1 class="text-article-title font-semibold tracking-[-0.02em]" data-pagefind-meta="title">
               {heading}
             </h1>
           ) : (
-            <h1 class="title sr-only" data-pagefind-meta="title">
+            <h1 class="sr-only" data-pagefind-meta="title">
               {heading}
             </h1>
           )
         }
         {
           updated && (
-            <p class="updated" data-pagefind-ignore>
+            <p class="text-xs text-muted" data-pagefind-ignore>
               updated <time datetime={updated.toISOString()}>{shortDate(updated)}</time>
             </p>
           )
@@ -86,9 +91,18 @@ const schema = [
         <div data-pagefind-ignore><TagList tags={tags} /></div>
       </header>
       {
+        // The same shape as the card's cover, so the picture isn't re-cropped (zoomed) when it moves between the two.
         cover && (
-          <div class="cover" data-cover data-post-id={post.id}>
-            <Image src={cover} alt={coverAlt ?? ''} width={1280} widths={COVER_WIDTHS} sizes={COVER_SIZES} loading="eager" />
+          <div class="overflow-hidden bg-tile" data-cover data-post-id={post.id}>
+            <Image
+              class="aspect-card w-full object-cover"
+              src={cover}
+              alt={coverAlt ?? ''}
+              width={1280}
+              widths={COVER_WIDTHS}
+              sizes={COVER_SIZES}
+              loading="eager"
+            />
           </div>
         )
       }
@@ -101,20 +115,25 @@ const schema = [
         )
       }
 
-      <nav class="pager" aria-label="More posts" data-pagefind-ignore>
+      {/* Two tiles with the neighbouring post's title, like the topics tiles. */}
+      <nav
+        class="mt-xl grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-m border-t border-line pt-l"
+        aria-label="More posts"
+        data-pagefind-ignore
+      >
         {
           older && (
-            <a class="older" href={postUrl(older)}>
-              <span class="label">← older · {shortDate(older.data.date)}</span>
-              <span class="name">{displayTitle(older)}</span>
+            <a class={tile} href={postUrl(older)}>
+              <span class="text-xs text-muted">← older · {shortDate(older.data.date)}</span>
+              <span class="text-xl leading-[1.35] font-semibold">{displayTitle(older)}</span>
             </a>
           )
         }
         {
           newer && (
-            <a class="newer" href={postUrl(newer)}>
-              <span class="label">newer · {shortDate(newer.data.date)} →</span>
-              <span class="name">{displayTitle(newer)}</span>
+            <a class:list={[tile, 'col-[-2] text-end']} href={postUrl(newer)}>
+              <span class="text-xs text-muted">newer · {shortDate(newer.data.date)} →</span>
+              <span class="text-xl leading-[1.35] font-semibold">{displayTitle(newer)}</span>
             </a>
           )
         }
@@ -123,98 +142,3 @@ const schema = [
   </article>
   <Sidebar slot="sidebar" />
 </BaseLayout>
-
-<style>
-  .body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-m);
-    margin-block-start: var(--spacing-xs);
-  }
-
-  .head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-  }
-
-  .title {
-    font-size: var(--text-article-title);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: -0.02em;
-  }
-
-  .updated {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
-
-  .cover {
-    overflow: hidden;
-    background: var(--color-tile);
-  }
-
-  /* The same shape as the card's cover, so the picture isn't re-cropped (zoomed) when it moves between the two. */
-  .cover :global(img) {
-    width: 100%;
-    aspect-ratio: var(--aspect-card);
-    object-fit: cover;
-  }
-
-  .pager {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--spacing-m);
-    margin-block-start: var(--spacing-xl);
-    padding-block-start: var(--spacing-l);
-    border-top: var(--border-thin);
-  }
-
-  /* Two tiles with the neighbouring post's title, like the topics tiles. */
-  .pager a {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2xs);
-    padding: var(--spacing-m) 1.375rem;
-    background: var(--color-tile);
-  }
-
-  .pager a:hover {
-    text-decoration: none;
-    outline: 2px solid var(--color-accent-text);
-    outline-offset: -2px;
-  }
-
-  .newer {
-    grid-column: -2;
-    text-align: end;
-  }
-
-  .label {
-    font-size: var(--text-xs);
-    color: var(--color-muted);
-  }
-
-  .name {
-    font-size: var(--text-xl);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.35;
-  }
-
-  @media (min-width: 48rem) {
-    .article {
-      display: grid;
-      grid-template-columns: var(--size-date-column) minmax(0, 1fr);
-    }
-
-    .body {
-      margin: 0;
-      padding-inline-start: var(--spacing-post-gutter);
-      border-left: var(--border-thin);
-    }
-
-    .head {
-      gap: var(--spacing-s);
-    }
-  }
-</style>
