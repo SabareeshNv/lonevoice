@@ -16,7 +16,7 @@ const { title, lede, back, hidden = false } = Astro.props;
 
 <div class="intro">
   {back && <a class="back tap" href={back.href}>← {back.label}</a>}
-  <h1 class:list={['title', { 'visually-hidden': hidden }]}>{title}</h1>
+  <h1 class:list={['title', { 'sr-only': hidden }]}>{title}</h1>
   {lede && <p class="lede">{lede}</p>}
   <slot />
 </div>
@@ -24,7 +24,7 @@ const { title, lede, back, hidden = false } = Astro.props;
 <style>
   .back {
     display: inline-block;
-    margin-block-end: var(--space-xs);
+    margin-block-end: var(--spacing-xs);
     font-size: var(--text-xs);
     color: var(--color-muted);
   }
@@ -32,7 +32,7 @@ const { title, lede, back, hidden = false } = Astro.props;
   .title {
     margin-inline-start: -0.04em;
     font-size: var(--text-page-title);
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     line-height: 1.05;
     letter-spacing: var(--tracking-display);
     text-transform: lowercase; /* interface text is lowercase */
@@ -40,20 +40,20 @@ const { title, lede, back, hidden = false } = Astro.props;
   }
 
   .lede {
-    margin-block-start: var(--space-xs);
+    margin-block-start: var(--spacing-xs);
     font-size: var(--text-m);
-    font-weight: var(--weight-regular);
+    font-weight: var(--font-weight-normal);
     color: var(--color-muted);
   }
 
   /* Only the visible title pushes the lede down. */
-  .visually-hidden + .lede {
+  .sr-only + .lede {
     margin-block-start: 0;
   }
 
   @media (min-width: 48rem) {
     .lede {
-      margin-block-start: var(--space-s);
+      margin-block-start: var(--spacing-s);
       font-size: 1.25rem;
     }
   }

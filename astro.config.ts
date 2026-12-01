@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
+import tailwindcss from '@tailwindcss/vite';
 import { SITE } from './src/site.config.ts';
 import { captions } from './src/lib/hast-captions.ts';
 
@@ -22,6 +23,8 @@ export default defineConfig({
     processor: satteri({ hastPlugins: [captions] }),
   },
   vite: {
+    // Tailwind CSS v4: reads src/styles/global.css (theme in tokens.css) and the class names in the components.
+    plugins: [tailwindcss()],
     build: {
       // Write the CSS so browsers from early 2022 still understand it: the
       // build turns newer shorthand (like `width >= 48rem`) into the older form.

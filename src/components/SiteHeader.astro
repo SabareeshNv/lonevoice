@@ -24,7 +24,7 @@ const NameTag = variant === 'home' ? 'h1' : 'p';
 
 <header class:list={['header', variant]} data-site-header>
   <ZuneArt size={variant === 'home' ? 'large' : 'small'} />
-  <div class="container inner">
+  <div class="page-wrap inner">
     <div class="top">
       <NameTag class="name"><a href="/">{SITE.title.toLowerCase()}</a></NameTag>
       <div class:list={['search', { 'mobile-only': search === 'mobile' }]}>
@@ -50,18 +50,18 @@ const NameTag = variant === 'home' ? 'h1' : 'p';
 
   .inner {
     position: relative;
-    padding-block-start: var(--space-m);
+    padding-block-start: var(--spacing-m);
   }
 
   .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-s);
+    gap: var(--spacing-s);
   }
 
   .name {
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     line-height: 1;
     white-space: nowrap;
   }
@@ -78,9 +78,9 @@ const NameTag = variant === 'home' ? 'h1' : 'p';
   /* On phones the tagline wraps in two even lines, clear of the shapes. */
   .tagline {
     max-width: 14rem;
-    margin-block-start: var(--space-2xs);
+    margin-block-start: var(--spacing-2xs);
     font-size: var(--text-l);
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     text-wrap: balance;
     color: var(--color-muted);
   }
@@ -98,17 +98,17 @@ const NameTag = variant === 'home' ? 'h1' : 'p';
 
   .home .name {
     margin-inline-start: -0.06em;
-    margin-block-start: calc(-1 * var(--space-2xs));
+    margin-block-start: calc(-1 * var(--spacing-2xs));
     font-size: var(--text-display);
     letter-spacing: var(--tracking-display);
   }
 
   .header :global(nav) {
-    margin-block-start: var(--space-s);
+    margin-block-start: var(--spacing-s);
   }
 
   .home :global(nav) {
-    margin-block-start: var(--space-m);
+    margin-block-start: var(--spacing-m);
   }
 
   @media (min-width: 48rem) {
@@ -118,7 +118,7 @@ const NameTag = variant === 'home' ? 'h1' : 'p';
     }
 
     .inner {
-      padding-block-start: var(--space-xl);
+      padding-block-start: var(--spacing-xl);
     }
 
     .tagline {
@@ -127,19 +127,19 @@ const NameTag = variant === 'home' ? 'h1' : 'p';
     }
 
     .header :global(nav) {
-      margin-block-start: var(--space-l);
+      margin-block-start: var(--spacing-l);
     }
 
     .home :global(nav) {
-      margin-block-start: var(--space-xl);
+      margin-block-start: var(--spacing-xl);
     }
   }
 
   @media (min-width: 64rem) {
     .home .search:not(.mobile-only) {
       position: absolute;
-      top: var(--space-xl);
-      right: var(--space-gutter);
+      top: var(--spacing-xl);
+      right: var(--spacing-gutter);
     }
   }
 </style>

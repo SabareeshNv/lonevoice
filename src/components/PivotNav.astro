@@ -33,20 +33,20 @@ const isCurrent = (match: string) => section === match;
   /* Phones: one row that scrolls sideways, like a Windows Phone pivot. */
   ul {
     display: flex;
-    gap: 0 var(--space-m);
+    gap: 0 var(--spacing-m);
     overflow-x: auto;
     scrollbar-width: none;
     white-space: nowrap;
     padding: 0;
     list-style: none;
     font-size: var(--text-pivot);
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     letter-spacing: -0.02em;
   }
 
   a {
     display: block;
-    padding-block: var(--space-2xs) var(--space-xs);
+    padding-block: var(--spacing-2xs) var(--spacing-xs);
     color: var(--color-muted);
   }
 
@@ -68,18 +68,18 @@ const isCurrent = (match: string) => section === match;
    * The spacer after the last item lets it scroll fully clear of the fade.
    */
   ul {
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--space-xl)), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--spacing-xl)), transparent);
   }
 
   ul::after {
     content: '';
-    flex: 0 0 var(--space-xl); /* as wide as the fade, so the last item can scroll fully clear of it */
+    flex: 0 0 var(--spacing-xl); /* as wide as the fade, so the last item can scroll fully clear of it */
   }
 
   @media (min-width: 48rem) {
     ul {
       flex-wrap: wrap;
-      gap: 0 var(--space-l);
+      gap: 0 var(--spacing-l);
       overflow-x: visible;
       mask-image: none;
     }
@@ -89,7 +89,7 @@ const isCurrent = (match: string) => section === match;
     }
 
     a {
-      padding-block-end: var(--space-s);
+      padding-block-end: var(--spacing-s);
     }
   }
 </style>
@@ -103,7 +103,7 @@ const isCurrent = (match: string) => section === match;
     const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!list || !current || list.scrollWidth <= list.clientWidth) return;
 
-    const fade = parseFloat(getComputedStyle(document.documentElement).fontSize) * 3; // --space-xl
+    const fade = parseFloat(getComputedStyle(document.documentElement).fontSize) * 3; // --spacing-xl
     const hidden = current.offsetLeft + current.offsetWidth - (list.scrollLeft + list.clientWidth - fade);
     if (hidden > 0) list.scrollLeft += hidden;
   });

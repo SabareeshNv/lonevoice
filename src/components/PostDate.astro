@@ -19,7 +19,7 @@ const Tag = href ? 'a' : 'div';
 
 <Tag class="date" href={href}>
   <time datetime={date.toISOString()}>
-    <span class="visually-hidden">{fullDate(date)}</span>
+    <span class="sr-only">{fullDate(date)}</span>
     <span class="parts" aria-hidden="true">
       <span class="month">{month}</span>
       <span class="day">{day}</span>
@@ -44,9 +44,9 @@ const Tag = href ? 'a' : 'div';
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-3xs) 0.375rem;
+    gap: var(--spacing-3xs) 0.375rem;
     font-size: var(--text-2xs);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-caps);
   }
 
@@ -78,9 +78,9 @@ const Tag = href ? 'a' : 'div';
 
     .day {
       order: 0;
-      margin: var(--space-3xs) 0 var(--space-3xs) -0.05em;
+      margin: var(--spacing-3xs) 0 var(--spacing-3xs) -0.05em;
       font-size: var(--text-date-day);
-      font-weight: var(--weight-light);
+      font-weight: var(--font-weight-light);
       color: var(--color-body);
       line-height: 1;
       letter-spacing: -0.05em;
@@ -97,9 +97,9 @@ const Tag = href ? 'a' : 'div';
 
     .year {
       order: 2;
-      margin-block-start: var(--space-2xs);
+      margin-block-start: var(--spacing-2xs);
       font-size: var(--text-2xs);
-      font-weight: var(--weight-regular);
+      font-weight: var(--font-weight-normal);
       letter-spacing: normal;
     }
   }

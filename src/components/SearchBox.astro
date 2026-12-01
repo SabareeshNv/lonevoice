@@ -19,7 +19,7 @@ const { size = 'normal', value, showLabel = true, id = 'site-search' } = Astro.p
 
 <search>
   <form class:list={['search', size]} action="/search/" method="get" role="search">
-    <label for={id} class:list={[showLabel ? 'label' : 'visually-hidden']}>search</label>
+    <label for={id} class:list={[showLabel ? 'label' : 'sr-only']}>search</label>
     <div class="field">
       <input id={id} type="search" name="q" placeholder="search posts" value={value} autocomplete="off" />
       <button type="submit" aria-label="Search">
@@ -32,9 +32,9 @@ const { size = 'normal', value, showLabel = true, id = 'site-search' } = Astro.p
 <style>
   .label {
     display: block;
-    margin-block-end: var(--space-s);
+    margin-block-end: var(--spacing-s);
     font-size: var(--text-side-heading);
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     line-height: var(--leading-tight);
   }
 
@@ -56,7 +56,7 @@ const { size = 'normal', value, showLabel = true, id = 'site-search' } = Astro.p
     flex: 1;
     min-width: 0;
     height: 3rem;
-    padding-inline: var(--space-s);
+    padding-inline: var(--spacing-s);
     border: 0;
     background: transparent;
     font-size: var(--text-l);
@@ -73,7 +73,7 @@ const { size = 'normal', value, showLabel = true, id = 'site-search' } = Astro.p
   .large input {
     height: 3.5rem;
     font-size: var(--text-xl);
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
   }
 
   button {
@@ -89,7 +89,7 @@ const { size = 'normal', value, showLabel = true, id = 'site-search' } = Astro.p
   @media (min-width: 48rem) {
     .large input {
       height: 4rem;
-      padding-inline: var(--space-m);
+      padding-inline: var(--spacing-m);
       font-size: 1.375rem;
     }
 

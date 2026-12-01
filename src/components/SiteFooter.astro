@@ -5,7 +5,7 @@ const path = Astro.url.pathname;
 ---
 
 <footer class="footer">
-  <div class="container">
+  <div class="page-wrap">
     <p class="ghost" aria-hidden="true">{SITE.title.toLowerCase()}</p>
     <div class="row">
       <p>© {SITE.copyrightYear} {SITE.title}. All rights reserved.</p>
@@ -28,8 +28,8 @@ const path = Astro.url.pathname;
 
 <style>
   .footer {
-    margin-block-start: var(--space-2xl);
-    padding-block: var(--space-m) var(--space-l);
+    margin-block-start: var(--spacing-2xl);
+    padding-block: var(--spacing-m) var(--spacing-l);
     border-top: var(--border-thin);
     overflow: hidden;
   }
@@ -38,7 +38,7 @@ const path = Astro.url.pathname;
   .ghost {
     margin-inline-start: -0.05em;
     font-size: 3.5rem;
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     line-height: 1;
     letter-spacing: var(--tracking-display);
     white-space: nowrap;
@@ -49,15 +49,15 @@ const path = Astro.url.pathname;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--space-2xs) var(--space-m);
-    margin-block-start: var(--space-s);
+    gap: var(--spacing-2xs) var(--spacing-m);
+    margin-block-start: var(--spacing-s);
     font-size: var(--text-xs);
     color: var(--color-muted);
   }
 
   ul {
     display: flex;
-    gap: var(--space-m);
+    gap: var(--spacing-m);
     padding: 0;
     list-style: none;
   }
@@ -68,7 +68,7 @@ const path = Astro.url.pathname;
 
   @media (min-width: 48rem) {
     .footer {
-      padding-block: var(--space-l) var(--space-xl);
+      padding-block: var(--spacing-l) var(--spacing-xl);
     }
 
     .ghost {
@@ -76,7 +76,7 @@ const path = Astro.url.pathname;
     }
 
     .row {
-      margin-block-start: var(--space-m);
+      margin-block-start: var(--spacing-m);
       font-size: var(--text-s);
     }
   }

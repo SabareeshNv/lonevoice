@@ -66,7 +66,7 @@ const { Content } = !title ? await render(post) : { Content: null };
       <TagList tags={tags} />
       <a class="more tap" href={url}>
         {title ? 'continue reading' : 'view post'}
-        <span class="visually-hidden">: {title ?? fullDate(date)}</span>
+        <span class="sr-only">: {title ?? fullDate(date)}</span>
         <Icon name="arrow-right" size={16} />
       </a>
     </div>
@@ -75,21 +75,21 @@ const { Content } = !title ? await render(post) : { Content: null };
 
 <style>
   .post {
-    padding-block: var(--space-post);
+    padding-block: var(--spacing-post);
     border-bottom: var(--border-thin);
   }
 
   .body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
-    margin-block-start: var(--space-2xs);
+    gap: var(--spacing-xs);
+    margin-block-start: var(--spacing-2xs);
   }
 
   .titled {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2xs);
+    gap: var(--spacing-2xs);
   }
 
   /*
@@ -106,14 +106,14 @@ const { Content } = !title ? await render(post) : { Content: null };
     grid-template-areas:
       'media'
       'summary';
-    row-gap: var(--space-s);
+    row-gap: var(--spacing-s);
   }
 
   .has-thumb .title {
     grid-area: media;
     align-self: end;
     z-index: 1;
-    padding: 0 var(--space-m) var(--space-s) 0;
+    padding: 0 var(--spacing-m) var(--spacing-s) 0;
   }
 
   .has-thumb .title a {
@@ -132,7 +132,7 @@ const { Content } = !title ? await render(post) : { Content: null };
 
   .thumb {
     grid-area: media;
-    aspect-ratio: var(--ratio-card);
+    aspect-ratio: var(--aspect-card);
   }
 
   /* A block link, so the tap area covers every line of a long title. */
@@ -142,7 +142,7 @@ const { Content } = !title ? await render(post) : { Content: null };
 
   .title {
     font-size: var(--text-post-title);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: -0.015em;
   }
 
@@ -157,17 +157,17 @@ const { Content } = !title ? await render(post) : { Content: null };
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-2xs) var(--space-m);
+    gap: var(--spacing-2xs) var(--spacing-m);
   }
 
   /* White, not pink: pink marks topics, white marks the way into the post. */
   .more {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2xs);
+    gap: var(--spacing-2xs);
     margin-inline-start: auto;
     font-size: var(--text-s);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     color: var(--color-fg);
     white-space: nowrap;
   }
@@ -206,7 +206,7 @@ const { Content } = !title ? await render(post) : { Content: null };
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
-    padding: var(--space-xl) var(--space-m) var(--space-s) 0;
+    padding: var(--spacing-xl) var(--spacing-m) var(--spacing-s) 0;
     background: linear-gradient(to top, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.62) 55%, transparent 100%);
     pointer-events: none;
   }
@@ -215,7 +215,7 @@ const { Content } = !title ? await render(post) : { Content: null };
     display: block;
     visibility: hidden;
     font-size: var(--text-post-title);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     line-height: var(--leading-tight);
     letter-spacing: -0.015em;
     text-wrap: balance;
@@ -233,7 +233,7 @@ const { Content } = !title ? await render(post) : { Content: null };
 
   .note :global(p + p),
   .caption :global(p + p) {
-    margin-block-start: var(--space-xs);
+    margin-block-start: var(--spacing-xs);
   }
 
   .note :global(a),
@@ -251,18 +251,18 @@ const { Content } = !title ? await render(post) : { Content: null };
     }
 
     .post > :global(.date) {
-      padding-block: var(--space-post);
+      padding-block: var(--spacing-post);
     }
 
     .body {
-      gap: var(--space-s);
+      gap: var(--spacing-s);
       margin: 0;
-      padding: var(--space-post) 0 var(--space-xl) var(--space-post-gutter);
+      padding: var(--spacing-post) 0 var(--spacing-xl) var(--spacing-post-gutter);
       border-left: var(--border-thin);
     }
 
     .titled {
-      gap: var(--space-s);
+      gap: var(--spacing-s);
     }
 
     .summary,
@@ -273,7 +273,7 @@ const { Content } = !title ? await render(post) : { Content: null };
 
     .note {
       font-size: var(--text-xl);
-      padding-block-start: var(--space-xs);
+      padding-block-start: var(--spacing-xs);
     }
   }
 </style>

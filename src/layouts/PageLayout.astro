@@ -30,16 +30,16 @@ const { title, description, hideTitle = false, updated } = Astro.props;
 
 <style>
   .updated {
-    margin-block-start: var(--space-s);
+    margin-block-start: var(--spacing-s);
     font-size: var(--text-2xs);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     color: var(--color-muted);
   }
 
   .content {
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--spacing-l);
   }
 
   .content.flush {
@@ -48,7 +48,7 @@ const { title, description, hideTitle = false, updated } = Astro.props;
 
   @media (min-width: 48rem) {
     .content {
-      margin-block-start: var(--space-xl);
+      margin-block-start: var(--spacing-xl);
     }
   }
 </style>

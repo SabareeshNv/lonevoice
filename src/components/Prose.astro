@@ -22,14 +22,14 @@
   }
 
   .prose > :global(* + *) {
-    margin-block-start: var(--space-m);
+    margin-block-start: var(--spacing-m);
   }
 
   .prose :global(h2),
   .prose :global(h3) {
-    margin-block-start: var(--space-xl);
+    margin-block-start: var(--spacing-xl);
     color: var(--color-fg);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     line-height: 1.25;
     text-wrap: balance;
   }
@@ -43,7 +43,7 @@
   }
 
   .prose :global(:is(h2, h3) + *) {
-    margin-block-start: var(--space-s);
+    margin-block-start: var(--spacing-s);
   }
 
   /* Plain Markdown links only, not components such as the round buttons. */
@@ -55,23 +55,32 @@
 
   .prose :global(strong) {
     color: var(--color-fg);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
   }
 
+  /* Tailwind's reset removes list markers everywhere; long-form text keeps them. */
   .prose :global(ul),
   .prose :global(ol) {
-    padding-inline-start: var(--space-m);
+    padding-inline-start: var(--spacing-m);
+  }
+
+  .prose :global(ul) {
+    list-style: disc;
+  }
+
+  .prose :global(ol) {
+    list-style: decimal;
   }
 
   .prose :global(li + li) {
-    margin-block-start: var(--space-2xs);
+    margin-block-start: var(--spacing-2xs);
   }
 
   /* Quotations: large and thin, with an accent quote mark. */
   .prose :global(blockquote) {
-    margin-block: var(--space-xl);
+    margin-block: var(--spacing-xl);
     font-size: var(--text-2xl);
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     line-height: 1.45;
     color: var(--color-fg);
   }
@@ -95,7 +104,7 @@
   }
 
   .prose :global(pre) {
-    padding: var(--space-s);
+    padding: var(--spacing-s);
     overflow-x: auto;
     background: var(--color-tile) !important;
     font-size: var(--text-s);
@@ -109,11 +118,11 @@
 
   /* A picture with a caption (a Markdown image with a title). */
   .prose :global(figure) {
-    margin-block: var(--space-l);
+    margin-block: var(--spacing-l);
   }
 
   .prose :global(figcaption) {
-    margin-block-start: var(--space-xs);
+    margin-block-start: var(--spacing-xs);
     font-size: var(--text-s);
     line-height: var(--leading-normal);
     color: var(--color-muted);
@@ -130,7 +139,7 @@
 
   .prose :global(th),
   .prose :global(td) {
-    padding: var(--space-2xs) var(--space-s) var(--space-2xs) 0;
+    padding: var(--spacing-2xs) var(--spacing-s) var(--spacing-2xs) 0;
     border-bottom: var(--border-thin);
     text-align: start;
     vertical-align: top;
@@ -138,13 +147,13 @@
 
   .prose :global(th) {
     color: var(--color-fg);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
   }
 
   /* Footnotes: small and quiet, under a thin line at the end of the text. */
   .prose :global(section[data-footnotes]) {
-    margin-block-start: var(--space-xl);
-    padding-block-start: var(--space-m);
+    margin-block-start: var(--spacing-xl);
+    padding-block-start: var(--spacing-m);
     border-top: var(--border-thin);
     font-size: var(--text-s);
     color: var(--color-muted);
@@ -182,7 +191,7 @@
     }
 
     .prose :global(pre) {
-      padding: var(--space-m);
+      padding: var(--spacing-m);
     }
   }
 </style>

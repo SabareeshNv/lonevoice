@@ -19,29 +19,29 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
   .big {
     margin-inline-start: -0.04em;
     font-size: 9.5rem;
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     line-height: 0.9;
     letter-spacing: -0.05em;
     color: var(--color-accent);
   }
 
   .title {
-    margin-block-start: var(--space-m);
+    margin-block-start: var(--spacing-m);
     font-size: 2.75rem;
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
     letter-spacing: var(--tracking-display);
   }
 
   .text {
-    margin-block-start: var(--space-s);
+    margin-block-start: var(--spacing-s);
     color: var(--color-body);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-s) var(--space-xl);
-    margin-block-start: var(--space-l);
+    gap: var(--spacing-s) var(--spacing-xl);
+    margin-block-start: var(--spacing-l);
   }
 
   @media (min-width: 48rem) {
@@ -54,7 +54,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     }
 
     .actions {
-      margin-block-start: var(--space-xl);
+      margin-block-start: var(--spacing-xl);
     }
   }
 </style>

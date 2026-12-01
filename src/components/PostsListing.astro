@@ -28,8 +28,8 @@ const description = first
   : `Every post on Lone Voice, by month, page ${page.currentPage}.`;
 ---
 
-<BaseLayout title={title} description={description} sidebarOffset="calc(-1 * var(--space-s))">
-  <h1 class="visually-hidden">Posts</h1>
+<BaseLayout title={title} description={description} sidebarOffset="calc(-1 * var(--spacing-s))">
+  <h1 class="sr-only">Posts</h1>
   {!years.length && <EmptyState>no posts yet.</EmptyState>}
   {
     years.map(({ year, months }) => (
@@ -63,13 +63,13 @@ const description = first
 
 <style>
   .month {
-    margin-block-start: var(--space-l);
+    margin-block-start: var(--spacing-l);
   }
 
   .month-title {
-    margin-block-end: var(--space-xs);
+    margin-block-end: var(--spacing-xs);
     font-size: var(--text-2xl);
-    font-weight: var(--weight-light);
+    font-weight: var(--font-weight-light);
   }
 
   .rows {
@@ -84,7 +84,7 @@ const description = first
 
   .rows a {
     display: flex;
-    gap: var(--space-s);
+    gap: var(--spacing-s);
     align-items: baseline;
     padding-block: 0.875rem;
   }
@@ -101,35 +101,35 @@ const description = first
     flex-shrink: 0;
     width: 3.25rem;
     font-size: var(--text-2xs);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-caps);
     color: var(--color-muted);
   }
 
   .name {
     font-size: var(--text-m);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     line-height: 1.45;
   }
 
   .untitled {
-    font-weight: var(--weight-regular);
+    font-weight: var(--font-weight-normal);
     color: var(--color-body);
   }
 
   @media (min-width: 48rem) {
     .month {
-      margin-block-start: var(--space-xl);
+      margin-block-start: var(--spacing-xl);
     }
 
     .month-title {
-      margin-block-end: var(--space-s);
+      margin-block-end: var(--spacing-s);
       font-size: var(--text-3xl);
     }
 
     .rows a {
-      gap: var(--space-m);
-      padding-block: var(--space-s);
+      gap: var(--spacing-m);
+      padding-block: var(--spacing-s);
     }
 
     time {

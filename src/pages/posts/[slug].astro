@@ -71,7 +71,7 @@ const schema = [
               {heading}
             </h1>
           ) : (
-            <h1 class="title visually-hidden" data-pagefind-meta="title">
+            <h1 class="title sr-only" data-pagefind-meta="title">
               {heading}
             </h1>
           )
@@ -128,19 +128,19 @@ const schema = [
   .body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-m);
-    margin-block-start: var(--space-xs);
+    gap: var(--spacing-m);
+    margin-block-start: var(--spacing-xs);
   }
 
   .head {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: var(--spacing-xs);
   }
 
   .title {
     font-size: var(--text-article-title);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     letter-spacing: -0.02em;
   }
 
@@ -157,16 +157,16 @@ const schema = [
   /* The same shape as the card's cover, so the picture isn't re-cropped (zoomed) when it moves between the two. */
   .cover :global(img) {
     width: 100%;
-    aspect-ratio: var(--ratio-card);
+    aspect-ratio: var(--aspect-card);
     object-fit: cover;
   }
 
   .pager {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--space-m);
-    margin-block-start: var(--space-xl);
-    padding-block-start: var(--space-l);
+    gap: var(--spacing-m);
+    margin-block-start: var(--spacing-xl);
+    padding-block-start: var(--spacing-l);
     border-top: var(--border-thin);
   }
 
@@ -174,8 +174,8 @@ const schema = [
   .pager a {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2xs);
-    padding: var(--space-m) 1.375rem;
+    gap: var(--spacing-2xs);
+    padding: var(--spacing-m) 1.375rem;
     background: var(--color-tile);
   }
 
@@ -197,7 +197,7 @@ const schema = [
 
   .name {
     font-size: var(--text-xl);
-    font-weight: var(--weight-bold);
+    font-weight: var(--font-weight-semibold);
     line-height: 1.35;
   }
 
@@ -209,12 +209,12 @@ const schema = [
 
     .body {
       margin: 0;
-      padding-inline-start: var(--space-post-gutter);
+      padding-inline-start: var(--spacing-post-gutter);
       border-left: var(--border-thin);
     }
 
     .head {
-      gap: var(--space-s);
+      gap: var(--spacing-s);
     }
   }
 </style>
