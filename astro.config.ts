@@ -1,9 +1,8 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { SITE } from './src/site.config.ts';
-import { captions } from './src/lib/hast-captions.mjs';
+import { captions } from './src/lib/hast-captions.ts';
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
@@ -12,8 +11,8 @@ export default defineConfig({
   // One URL per page: always with a trailing slash (/about/), the form
   // Cloudflare Pages serves. This keeps canonical links consistent.
   trailingSlash: 'always',
-  // Load pages as soon as their links are on screen, so a page change can turn
-  // in straight after the old page swings away (touch screens never hover).
+  // Load pages as soon as their links are on screen, so the next page is usually
+  // ready before it's tapped (touch screens never hover).
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'viewport',

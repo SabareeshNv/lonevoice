@@ -6,7 +6,9 @@
  * becomes <figure><img …><figcaption>The lane behind the market, 7 a.m.</figcaption></figure>.
  * An image without a title is left alone. Written for Sätteri, Astro's Markdown processor.
  */
-export const captions = {
+import { defineHastPlugin } from 'satteri';
+
+export const captions = defineHastPlugin({
   name: 'lone-voice-captions',
   element: {
     filter: ['p'],
@@ -14,11 +16,11 @@ export const captions = {
       // A paragraph holding only one image (ignoring blank text around it).
       const content = node.children.filter((child) => !(child.type === 'text' && !child.value.trim()));
       const image = content[0];
-      if (content.length !== 1 || image.type !== 'element' || image.tagName !== 'img') return;
+      if (content.length !== 1 || image?.type !== 'element' || image.tagName !== 'img') return;
 
       const caption = image.properties?.title;
       if (!caption) return;
-      const { title, ...properties } = image.properties;
+      const { title: _title, ...properties } = image.properties;
 
       ctx.replaceNode(node, {
         type: 'element',
@@ -31,4 +33,4 @@ export const captions = {
       });
     },
   },
-};
+});
