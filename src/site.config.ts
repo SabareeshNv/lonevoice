@@ -35,6 +35,7 @@ export const NAV = [
   { label: 'home', href: '/', match: '' },
   { label: 'topics', href: '/topics/', match: 'topics' },
   { label: 'posts', href: '/posts/', match: 'posts' },
+  { label: 'search', href: '/search/', match: 'search' },
   { label: 'books', href: '/books/', match: 'books' },
 ] as const;
 
