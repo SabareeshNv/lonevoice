@@ -26,17 +26,26 @@ const onSearch = Astro.url.pathname.startsWith('/search');
 {/* overflow-x-clip: the giant word runs off the right edge without making the page scroll sideways. */}
 <header class="relative overflow-x-clip">
   <ZuneShapes size={home ? 'large' : 'small'} />
-  <p
+  {/*
+    The giant word sits in its own sideways strip, so where it runs off the screen it can be
+    swiped to see the rest. It also glides left as the page scrolls (panorama-drift) until
+    its last letter is in view. tabindex -1 keeps the decorative strip out of keyboard focus.
+  */}
+  <div
     class:list={[
-      'panorama-drift pointer-events-none absolute -left-2 bg-[linear-gradient(100deg,#d6006f_10%,#ff6a00_70%)] bg-clip-text text-panorama leading-none font-thin tracking-display whitespace-nowrap text-transparent opacity-26 select-none md:left-[calc(var(--spacing-gutter)-0.06em)] xl:left-12',
+      'scrollbar-none absolute inset-x-0 overflow-x-auto overscroll-x-contain',
       home ? 'top-16 md:top-14 xl:top-10' : 'top-8 md:top-6 xl:top-2',
     ]}
+    tabindex="-1"
     aria-hidden="true"
   >
-    {word}
-  </p>
+    <p class="panorama-drift -ms-2 inline-block bg-[linear-gradient(100deg,#d6006f_10%,#ff6a00_70%)] bg-clip-text pe-(--spacing-gutter) text-panorama leading-none font-thin tracking-display whitespace-nowrap text-transparent opacity-26 select-none md:ms-[calc(var(--spacing-gutter)-0.06em)] xl:ms-12">
+      {word}
+    </p>
+  </div>
 
-  <div class="wrap relative pt-5 md:pt-8 xl:pt-10">
+  {/* Touches on empty parts of the header reach the word's strip below; links and the menu still work. */}
+  <div class="wrap pointer-events-none relative pt-5 md:pt-8 xl:pt-10 [&_a]:pointer-events-auto [&_nav]:pointer-events-auto">
     <div class="flex items-center justify-between gap-4">
       <NameTag class="text-brand leading-none font-light tracking-title">
         <a class="tap hover:no-underline" href="/">

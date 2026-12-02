@@ -5,7 +5,8 @@
  *                   (src/lib/transitions.ts), like Windows 10 Mobile
  *   post cover      the picture of the post being opened travels from its card into
  *                   the post page, and back (src/components/post/CoverFlight.astro)
- *   panorama word   drifts slowly as the page scrolls (the panorama-drift utility)
+ *   panorama word   glides left as the page scrolls until all of it has been seen
+ *                   (the panorama-drift utility); it can also be swiped sideways
  *
  * Header, rail and footer never animate. Readers who ask for less motion get none.
  */
@@ -42,9 +43,10 @@
   }
 }
 
+/* To the point where the word's end meets the right gutter (100% is the word's own width). */
 @keyframes lv-drift {
   to {
-    transform: translateX(-8%);
+    transform: translateX(min(0px, calc(100vw - 100% - var(--spacing-gutter) * 2)));
   }
 }
 

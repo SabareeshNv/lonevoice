@@ -277,16 +277,17 @@
 }
 
 /*
- * The giant panorama word drifts a little to the left as the page scrolls, like the
- * Zune HD's panorama titles. Only in browsers with scroll-driven animations, and never
- * for readers who ask for less motion.
+ * The giant panorama word glides left as the page scrolls, like the Zune HD's panorama
+ * titles, until its last letter is in view (a word that already fits doesn't move). The
+ * glide is done while the word is still on screen. Only in browsers with scroll-driven
+ * animations, and never for readers who ask for less motion.
  */
 @utility panorama-drift {
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       animation: lv-drift linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 100vh;
+      animation-range: 0 calc(var(--text-panorama) * 0.9);
     }
   }
 }
