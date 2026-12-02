@@ -3,7 +3,8 @@
  * The page header: the site's name and the pivot menu (search is one of its items), in
  * front of the giant panorama word that names the page ("lone voice" on the homepage,
  * "posts" on a post…). The word glows softly pink to orange, and the Zune shapes sweep
- * in behind it from the right (larger on the homepage, where the word has more room).
+ * in behind it from the right. Every page has the same header; only the word and the name's
+ * tag (an h1 on the homepage) change.
  * Never animated between pages.
  */
 import { SITE } from '@/site.config';
@@ -23,17 +24,14 @@ const NameTag = home ? 'h1' : 'p';
 
 {/* overflow-x-clip: the giant word runs off the right edge without making the page scroll sideways. */}
 <header class="relative overflow-x-clip">
-  <ZuneShapes size={home ? 'large' : 'small'} />
+  <ZuneShapes />
   {/*
     The giant word sits in its own sideways strip, so where it runs off the screen it can be
     swiped to see the rest. It also glides left as the page scrolls (panorama-drift) until
     its last letter is in view. tabindex -1 keeps the decorative strip out of keyboard focus.
   */}
   <div
-    class:list={[
-      'scrollbar-none absolute inset-x-0 overflow-x-auto overscroll-x-contain',
-      home ? 'top-16 md:top-14 xl:top-10' : 'top-8 md:top-6 xl:top-2',
-    ]}
+    class="scrollbar-none absolute inset-x-0 top-16 overflow-x-auto overscroll-x-contain md:top-14 xl:top-10"
     tabindex="-1"
     aria-hidden="true"
   >
@@ -52,10 +50,6 @@ const NameTag = home ? 'h1' : 'p';
       </NameTag>
     </div>
 
-    {home ? (
-      <PivotNav class="mt-[calc(var(--text-panorama)+1rem)] lg:mt-[calc(var(--text-panorama)*0.8)] xl:mt-[calc(var(--text-panorama)*0.7)]" />
-    ) : (
-      <PivotNav class="mt-[calc(var(--text-panorama)*0.5)] xl:mt-[calc(var(--text-panorama)*0.42)]" />
-    )}
+    <PivotNav class="mt-[calc(var(--text-panorama)+1rem)] lg:mt-[calc(var(--text-panorama)*0.8)] xl:mt-[calc(var(--text-panorama)*0.7)]" />
   </div>
 </header>

@@ -4,26 +4,15 @@
  * Two fades keep the text readable: one from the left (the name and menu stay on black)
  * and one along the bottom (so the shapes melt into the page below the header).
  *
- * Homepage: large shapes. Other pages: smaller ones; on phones they sit beside the name.
+ * The same on every page.
  */
-interface Props {
-  size?: 'large' | 'small';
-}
-
-const { size = 'small' } = Astro.props;
-const large = size === 'large';
-// Each page's gradients need their own ids (the header is replaced on every page change).
-const id = `zune-${size}`;
+// The gradients' ids, used by the polygons below.
+const id = 'zune';
 ---
 
 <div class="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
   <svg
-    class:list={[
-      'absolute',
-      large
-        ? '-top-3 -right-20 h-60 w-96 md:-top-14 md:-right-32 md:h-[30rem] md:w-[60rem] xl:-top-16 xl:h-[38rem] xl:w-[76rem]'
-        : '-top-3 -right-8 h-25 w-44 md:-top-14 md:-right-32 md:h-[26rem] md:w-[60rem]',
-    ]}
+    class="absolute -top-3 -right-20 h-60 w-96 md:-top-14 md:-right-32 md:h-[30rem] md:w-[60rem] xl:-top-16 xl:h-[38rem] xl:w-[76rem]"
     viewBox="0 0 760 560"
     preserveAspectRatio="none"
   >
