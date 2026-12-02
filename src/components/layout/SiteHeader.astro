@@ -1,13 +1,12 @@
 ---
 /**
- * The page header: the site's name, the round search button and the pivot menu, in
+ * The page header: the site's name and the pivot menu (search is one of its items), in
  * front of the giant panorama word that names the page ("lone voice" on the homepage,
  * "posts" on a post…). The word glows softly pink to orange, and the Zune shapes sweep
  * in behind it from the right (larger on the homepage, where the word has more room).
  * Never animated between pages.
  */
 import { SITE } from '@/site.config';
-import RoundButton from '../ui/RoundButton.astro';
 import PivotNav from './PivotNav.astro';
 import ZuneShapes from './ZuneShapes.astro';
 
@@ -20,7 +19,6 @@ interface Props {
 const { variant = 'page', word } = Astro.props;
 const home = variant === 'home';
 const NameTag = home ? 'h1' : 'p';
-const onSearch = Astro.url.pathname.startsWith('/search');
 ---
 
 {/* overflow-x-clip: the giant word runs off the right edge without making the page scroll sideways. */}
@@ -52,7 +50,6 @@ const onSearch = Astro.url.pathname.startsWith('/search');
           {SITE.title.toLowerCase()}
         </a>
       </NameTag>
-      <RoundButton href="/search/" icon="search" label="Search" current={onSearch} />
     </div>
 
     {home ? (

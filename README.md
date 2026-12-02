@@ -97,7 +97,7 @@ Saving on the `main` branch publishes the post in about a minute. Use the **Draf
 ## Changing things
 
 - **Site address:** `url` in `src/site.config.ts`, the only place it is written.
-- **Name, tagline, intro line, posts per page, time zone, menu, footer links:** `src/site.config.ts`.
+- **Name, intro line, posts per page, time zone, menu, footer links:** `src/site.config.ts`.
 - **Colours, type sizes, spacing:** `src/styles/theme.css`. It is the Tailwind theme, so every class in the components (`text-muted`, `text-title`, `bg-accent`) comes from it.
 - **The text of posts (Markdown):** the `.prose` styles in `src/styles/global.css`.
 

@@ -3,8 +3,6 @@
  */
 export const SITE = {
   title: 'Lone Voice',
-  /** Shown under the large title on the homepage. */
-  tagline: 'ideas half formed, feelings half named.',
   /** Used for search engines and the RSS feed. */
   description: 'lone voice | a personal blog for feelings and thoughts worth writing down.',
   /** The text in the accent tile at the top of the homepage sidebar. */
