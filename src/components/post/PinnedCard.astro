@@ -14,7 +14,7 @@ const { post, size = 'rail' } = Astro.props;
 
 <a
   class:list={[
-    'group flex flex-col bg-accent p-5 hover:no-underline md:p-6',
+    'tilt group flex flex-col bg-accent p-5 hover:no-underline md:p-6',
     size === 'band' ? 'h-full justify-between' : 'gap-2',
   ]}
   href={postUrl(post)}

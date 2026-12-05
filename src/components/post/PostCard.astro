@@ -51,7 +51,7 @@ const titleType = 'text-card leading-snug font-semibold tracking-tight';
       // The title and the cover share one grid cell; the title sits at the cover's bottom edge.
       <div class="grid grid-cols-[minmax(0,1fr)]">
         <a
-          class="relative col-start-1 row-start-1 block aspect-card overflow-hidden bg-tile"
+          class="tilt relative col-start-1 row-start-1 block aspect-card overflow-hidden bg-tile"
           href={url}
           tabindex="-1"
           aria-hidden="true"
@@ -88,7 +88,7 @@ const titleType = 'text-card leading-snug font-semibold tracking-tight';
         </a>
       </Heading>
     ) : photo && cover ? (
-      <a class="block overflow-hidden bg-tile" href={url} data-cover>
+      <a class="tilt block overflow-hidden bg-tile" href={url} data-cover>
         <Image
           class="aspect-card w-full object-cover"
           src={cover}
