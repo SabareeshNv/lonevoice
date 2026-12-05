@@ -28,14 +28,16 @@ const NameTag = home ? 'h1' : 'p';
   {/*
     The giant word sits in its own sideways strip, so where it runs off the screen it can be
     swiped to see the rest. It also glides left as the page scrolls (panorama-drift) until
-    its last letter is in view. tabindex -1 keeps the decorative strip out of keyboard focus.
+    its last letter is in view. It scrolls sideways only (overflow-y-hidden; pb leaves room for the tails of
+    letters like p), so a mouse wheel
+    over the header scrolls the page. tabindex -1 keeps the decorative strip out of keyboard focus.
   */}
   <div
-    class="scrollbar-none absolute inset-x-0 top-16 overflow-x-auto overscroll-x-contain md:top-14 xl:top-10"
+    class="scrollbar-none absolute inset-x-0 top-16 overflow-x-auto overflow-y-hidden overscroll-x-contain md:top-14 xl:top-10"
     tabindex="-1"
     aria-hidden="true"
   >
-    <p class="panorama-drift -ms-2 inline-block bg-[linear-gradient(100deg,#d6006f_10%,#ff6a00_70%)] bg-clip-text pe-(--spacing-gutter) text-panorama leading-none font-thin tracking-display whitespace-nowrap text-transparent opacity-26 select-none md:ms-[calc(var(--spacing-gutter)-0.06em)] xl:ms-12">
+    <p class="panorama-drift -ms-2 block w-max pb-[0.25em] bg-[linear-gradient(100deg,#d6006f_10%,#ff6a00_70%)] bg-clip-text pe-(--spacing-gutter) text-panorama leading-none font-thin tracking-display whitespace-nowrap text-transparent opacity-26 select-none md:ms-[calc(var(--spacing-gutter)-0.06em)] xl:ms-12">
       {word}
     </p>
   </div>
