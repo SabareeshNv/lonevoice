@@ -1,0 +1,73 @@
+---
+/**
+ * Chooses how the main column moves on each page change, like Windows 10 Mobile:
+ *
+ *   pivot-next / pivot-prev   moving between menu sections (home · topics · posts · search ·
+ *                             books): the new section slides in from the side its menu word
+ *                             is on, so going right slides in from the right
+ *   drill-in                  opening something (a post, a topic, About, an older page of a
+ *                             list): the new page zooms in slightly from the centre
+ *   drill-out                 going back up (browser Back, or from a post to its list): the
+ *                             new page zooms out to its place
+ *
+ * The choice is written to <html data-nav="…">; src/styles/transitions.css has the motion
+ * for each. The old and the new main column get different names (page-out, page-in), so
+ * each animates on its own where it is: the old one leaves in place, the new one arrives in
+ * place. With one shared name the browser would glide a single box from the old (scrolled)
+ * position to the new one, sliding the text over the header for a moment.
+ *
+ * Without this script the main column falls back to the plain slide in src/lib/transitions.ts.
+ */
+---
+
+<script>
+  import { NAV } from '@/site.config';
+
+  type Kind = 'pivot-next' | 'pivot-prev' | 'drill-in' | 'drill-out';
+
+  const order: string[] = NAV.map((item) => item.match);
+  /** The menu section a page belongs to: the first part of its address ("page" is home). */
+  const sectionOf = (url: URL) => {
+    const first = url.pathname.split('/').filter(Boolean)[0] ?? '';
+    return first === 'page' ? '' : first;
+  };
+  /** A section's own list page (/, /page/2/, /topics/, /posts/, /posts/page/2/, /search/, /books/). */
+  const isSectionPage = (url: URL) =>
+    /^\/(page\/\d+\/)?$|^\/(topics|search|books)\/$|^\/posts\/(page\/\d+\/)?$/.test(url.pathname);
+  const pageNumber = (url: URL) => Number(/page\/(\d+)\/$/.exec(url.pathname)?.[1] ?? 1);
+
+  function choose(from: URL, to: URL, back: boolean): Kind {
+    const fromIndex = order.indexOf(sectionOf(from));
+    const toIndex = order.indexOf(sectionOf(to));
+    const fromSection = isSectionPage(from);
+    const toSection = isSectionPage(to);
+    // Back from something that was opened: the reverse of opening it.
+    if (back && !fromSection) return 'drill-out';
+    // Between two menu sections (or from a page inside one to another section's list).
+    if (toSection && fromIndex > -1 && toIndex > -1 && fromIndex !== toIndex) {
+      return toIndex > fromIndex ? 'pivot-next' : 'pivot-prev';
+    }
+    // Pages of the same list: further pages open, earlier pages go back.
+    if (toSection && fromSection) return pageNumber(to) > pageNumber(from) ? 'drill-in' : 'drill-out';
+    // Up to a list from something inside it, or from About and the policies.
+    if (toSection) return 'drill-out';
+    return back ? 'drill-out' : 'drill-in';
+  }
+
+  let kind: Kind | undefined;
+  const nameMain = (name: string) => {
+    const main = document.getElementById('content');
+    if (main) main.style.viewTransitionName = name;
+  };
+
+  document.addEventListener('astro:before-preparation', (event) => {
+    kind = choose(event.from, event.to, event.direction === 'back');
+    document.documentElement.dataset.nav = kind;
+    nameMain('page-out');
+  });
+  // The page swap replaces <html>'s attributes: mark the new page too, before it animates.
+  document.addEventListener('astro:after-swap', () => {
+    if (kind) document.documentElement.dataset.nav = kind;
+    nameMain('page-in');
+  });
+</script>

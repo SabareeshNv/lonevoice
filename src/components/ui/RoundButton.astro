@@ -26,7 +26,7 @@ const iconSize = ['facebook', 'x', 'telegram', 'whatsapp', 'rss'].includes(icon)
 // A file (like /rss.xml) isn't a page: the browser loads it normally, outside the page animations.
 const isFile = /\.[a-z0-9]+$/i.test(href.split(/[?#]/)[0] ?? '');
 
-const root = 'group inline-flex items-center gap-3 text-ui hover:no-underline';
+const root = 'tilt group inline-flex items-center gap-3 text-ui hover:no-underline';
 const circle = [
   'grid size-(--size-touch) shrink-0 place-items-center rounded-full border-2 transition-colors',
   current

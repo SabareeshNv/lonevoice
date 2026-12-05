@@ -260,6 +260,17 @@
   padding-inline-start: max(var(--spacing-gutter), calc((100% - var(--width-page)) / 2 + var(--spacing-gutter)));
 }
 
+/* Press feedback, like a Windows Phone tile: it shrinks a little while held down. */
+@utility tilt {
+  transition-property: scale;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.1, 0.9, 0.2, 1);
+
+  &:active {
+    scale: 0.97;
+  }
+}
+
 @utility bg-zune {
   background-image: var(--gradient-zune);
 }

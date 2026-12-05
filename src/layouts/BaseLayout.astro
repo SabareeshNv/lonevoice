@@ -14,6 +14,7 @@
 import BaseHead, { type SeoProps } from '@/components/layout/BaseHead.astro';
 import SiteFooter from '@/components/layout/SiteFooter.astro';
 import SiteHeader from '@/components/layout/SiteHeader.astro';
+import PageMotion from '@/components/layout/PageMotion.astro';
 import CoverFlight from '@/components/post/CoverFlight.astro';
 import { pageAnimation } from '@/lib/transitions';
 import { SITE } from '@/site.config';
@@ -62,5 +63,6 @@ const hasRail = Astro.slots.has('rail');
     </div>
     <SiteFooter />
     <CoverFlight />
+    <PageMotion />
   </body>
 </html>
