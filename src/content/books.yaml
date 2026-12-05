@@ -1,4 +1,31 @@
+- title: Yakshi
+  author: Malayattoor Ramakrishnan
+  reading: true
+  cover: ../assets/books/img2163.webp
+- title: Aadujeevitham
+  author: Benyamin
+  reading: true
 - title: Musafir Cafe
   author: Divya Prakash Dubey
   year: 2026
   cover: ../assets/books/musafir-cafe.jpg
+- title: "Ikigai: The Japanese Secret to a Long and Happy Life"
+  author: Héctor García & Francesc Miralles
+  year: 2026
+  cover: ../assets/books/ikigai.jpg
+- title: The Mirror Of Infinite Endings
+  author: Stephanie Garber
+  year: 2026
+  cover: ../assets/books/the-mirror-of-infinite-endings.jpg
+- title: Khasakkinte Itihasam
+  author: O. V. Vijayan
+  year: 2025
+- title: The God of Small Things
+  author: Arundhati Roy
+  year: 2025
+- title: Norwegian Wood
+  author: Haruki Murakami
+  year: 2025
+- title: Pathummayude Aadu
+  author: Vaikom Muhammad Basheer
+  year: 2024
