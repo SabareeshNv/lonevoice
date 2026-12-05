@@ -1,58 +1,39 @@
 ---
 /**
- * Books read, by the year they were finished, newest year first: covers two a row on
- * phones, three from tablet size, four on large screens. A book without a picture gets a
- * tile with its title's first letter, in turn gradient, magenta and grey.
+ * Books: first the ones being read now (switched on as `reading` in the books list), then
+ * the finished ones by the year they were finished, newest year first.
  */
-import { Image } from 'astro:assets';
 import Rail from '@/components/layout/Rail.astro';
+import BookGrid from '@/components/lists/BookGrid.astro';
 import YearSection from '@/components/lists/YearSection.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getBooksByYear } from '@/lib/books';
+import { getBooksByYear, getReading } from '@/lib/books';
 
+const reading = await getReading();
 const years = await getBooksByYear();
-const total = years.reduce((sum, { books }) => sum + books.length, 0);
-const cover = 'block aspect-book w-full object-cover';
-const tiles = ['bg-zune', 'bg-accent', 'bg-raised text-muted'];
-const firstLetter = (title: string) => [...title.replace(/^(the|a|an)\s+/i, '')][0]?.toUpperCase();
+const finished = years.reduce((sum, { books }) => sum + books.length, 0);
+const lede = [
+  reading.length && `reading ${reading.length === 1 ? 'one book' : `${reading.length} books`} now`,
+  finished && `${finished} ${finished === 1 ? 'book' : 'books'} read, by the year I finished them`,
+]
+  .filter(Boolean)
+  .join('; ');
 ---
 
-<BaseLayout title="Books" description="Books read, by year, on Lone Voice." word="books">
+<BaseLayout title="Books" description="Books being read and books read, by year, on Lone Voice." word="books">
   <h1 class="sr-only">Books</h1>
-  <p class="text-lede text-muted">
-    {total ? `${total} ${total === 1 ? 'book' : 'books'} read, by the year I finished them.` : ''}
-  </p>
-  {total === 0 && <EmptyState>no books listed yet.</EmptyState>}
+  {lede && <p class="text-lede text-muted">{lede[0]?.toUpperCase() + lede.slice(1)}.</p>}
+  {!reading.length && !finished && <EmptyState>no books listed yet.</EmptyState>}
   <div class="mt-8 md:mt-10">
+    {reading.length > 0 && (
+      <YearSection year="reading">
+        <BookGrid books={reading} />
+      </YearSection>
+    )}
     {years.map(({ year, books }, i) => (
       <YearSection year={year} past={i > 0}>
-        <ul class="mt-5 grid grid-cols-2 gap-x-2.5 gap-y-6 md:mt-6 md:grid-cols-3 md:gap-x-3 md:gap-y-8 xl:grid-cols-4">
-          {books.map(({ data }, n) => (
-            <li>
-              {data.cover ? (
-                <Image
-                  class:list={[cover, 'bg-tile']}
-                  src={data.cover}
-                  alt=""
-                  width={360}
-                  height={540}
-                  widths={[180, 270, 360, 540]}
-                  sizes="(min-width: 90rem) 12rem, (min-width: 48rem) 28vw, 46vw"
-                />
-              ) : (
-                <span
-                  class:list={[cover, 'grid place-items-center text-[4.5rem] font-thin md:text-[5rem]', tiles[n % 3]]}
-                  aria-hidden="true"
-                >
-                  {firstLetter(data.title)}
-                </span>
-              )}
-              <p class="mt-2 text-ui leading-snug font-semibold wrap-break-word">{data.title}</p>
-              <p class="mt-0.5 text-small wrap-break-word text-muted">{data.author}</p>
-            </li>
-          ))}
-        </ul>
+        <BookGrid books={books} />
       </YearSection>
     ))}
   </div>

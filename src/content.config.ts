@@ -53,13 +53,21 @@ const books = defineCollection({
     parser: (text) => (parse(text) as object[]).map((book, i) => ({ id: String(i), ...book })),
   }),
   schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      author: z.string(),
-      // year i read the book, not the year it was published. I don't care about that.
-      year: z.number().int(),
-      cover: image().optional(),
-    }),
+    z
+      .object({
+        title: z.string(),
+        author: z.string(),
+        /** Being read now: shown on the homepage band and at the top of the books page. */
+        reading: z.boolean().default(false),
+        // year i read the book, not the year it was published. I don't care about that.
+        // Empty while the book is still being read.
+        year: z.number().int().optional(),
+        cover: image().optional(),
+      })
+      .refine((book) => book.reading || book.year !== undefined, {
+        message: 'A finished book needs the `year` you finished it (or switch on `reading`).',
+        path: ['year'],
+      }),
 });
 
 export const collections = { posts, books };

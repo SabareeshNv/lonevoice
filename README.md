@@ -79,7 +79,7 @@ The site can be edited with **Pages CMS**, a free web app, so you can write and 
 2. Install the GitHub App on this repository when asked.
 3. Open the repository, choose **Posts**, tap **Add**, fill in the form and save.
 
-Saving on the `main` branch publishes the post in about a minute. Use the **Draft** switch for anything unfinished. The **Books** list feeds the books page.
+Saving on the `main` branch publishes the post in about a minute. Use the **Draft** switch for anything unfinished. The **Books** list feeds the books page. Switch on **Currently reading** for a book you're reading now: it shows on the homepage and at the top of the books page. When you finish it, switch it off and fill in the year.
 
 ## Pages
 
@@ -89,7 +89,7 @@ Saving on the `main` branch publishes the post in about a minute. Use the **Draf
 | `/posts/`                                         | Every post by year and month, 20 per page (`/posts/page/2/`…)                   |
 | `/posts/<name>/`                                  | One post, with the older and newer posts                                        |
 | `/topics/`, `/topics/<tag>/`                      | Every tag as a tile; the posts with one tag                                     |
-| `/books/`                                         | Books read, by year (`src/content/books.yaml`)                                  |
+| `/books/`                                         | Books being read now, then books read by year (`src/content/books.yaml`)        |
 | `/search/?q=…`                                    | Search                                                                          |
 | `/about/`, `/content-policy/`, `/privacy-policy/` | About the blog and the policies                                                 |
 | `/rss.xml`                                        | RSS feed: full posts, with covers and links                                     |

@@ -1,0 +1,45 @@
+---
+/**
+ * A grid of books: covers 2:3, two a row on phones, three from tablet size, four on large
+ * screens, with the title and author under each. A book without a picture gets a tile
+ * with its title's first letter, in turn gradient, magenta and grey.
+ */
+import { Image } from 'astro:assets';
+import type { Book } from '@/lib/books';
+
+interface Props {
+  books: Book[];
+}
+
+const { books } = Astro.props;
+const cover = 'block aspect-book w-full object-cover';
+const tiles = ['bg-zune', 'bg-accent', 'bg-raised text-muted'];
+const firstLetter = (title: string) => [...title.replace(/^(the|a|an)\s+/i, '')][0]?.toUpperCase();
+---
+
+<ul class="mt-5 grid grid-cols-2 gap-x-2.5 gap-y-6 md:mt-6 md:grid-cols-3 md:gap-x-3 md:gap-y-8 xl:grid-cols-4">
+  {books.map(({ data }, n) => (
+    <li>
+      {data.cover ? (
+        <Image
+          class:list={[cover, 'bg-tile']}
+          src={data.cover}
+          alt=""
+          width={360}
+          height={540}
+          widths={[180, 270, 360, 540]}
+          sizes="(min-width: 90rem) 12rem, (min-width: 48rem) 28vw, 46vw"
+        />
+      ) : (
+        <span
+          class:list={[cover, 'grid place-items-center text-[4.5rem] font-thin md:text-[5rem]', tiles[n % 3]]}
+          aria-hidden="true"
+        >
+          {firstLetter(data.title)}
+        </span>
+      )}
+      <p class="mt-2 text-ui leading-snug font-semibold wrap-break-word">{data.title}</p>
+      <p class="mt-0.5 text-small wrap-break-word text-muted">{data.author}</p>
+    </li>
+  ))}
+</ul>

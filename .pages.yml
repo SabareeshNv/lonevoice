@@ -83,7 +83,7 @@ content:
       - name: pinned
         label: Pinned
         type: boolean
-        description: Show this post on the pinned card in the sidebar. Pin only one.
+        description: Show this post on the pinned card on the homepage and in the side column. Pin only one.
       - name: updated
         label: Updated on
         type: date
@@ -118,11 +118,14 @@ content:
         label: Author
         type: string
         required: true
+      - name: reading
+        label: Currently reading
+        type: boolean
+        description: Switch on while you're reading it. It then shows on the homepage and at the top of the books page. When you finish, switch it off and fill in the year.
       - name: year
         label: Year you finished it
         type: number
-        required: true
-        description: The year you read it, not the year it was published.
+        description: The year you finished reading it, not the year it was published. Leave empty while you're still reading it.
       - name: cover
         label: Cover picture
         type: image
