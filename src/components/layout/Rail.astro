@@ -1,11 +1,17 @@
 ---
 /**
  * The side column ("rail"): beside the posts from laptop size up (lg), below them on
- * smaller screens (two columns from sm). Holds, in order: the intro line (homepage
- * only), search, the pinned post (not on the homepage, whose band already shows it),
- * and RSS with the share buttons.
+ * smaller screens (flowing down two columns from sm). Holds, in order: the intro line (homepage page 1
+ * only), search, then the highlights, each only when it has something: pinned (the pinned
+ * post), photos (the newest picture), topics (the four most used) and reading (the books
+ * being read now); and last RSS with the share buttons.
+ *
+ * Topics are left out on the topics page and reading on the books page, where they would
+ * only repeat the page. The data comes from getHighlights() (src/lib/highlights.ts).
  */
-import { getPinned } from '@/lib/posts';
+import { Image } from 'astro:assets';
+import { getHighlights } from '@/lib/highlights';
+import { postUrl, tagUrl } from '@/lib/posts';
 import { SITE } from '@/site.config';
 import PinnedCard from '../post/PinnedCard.astro';
 import RoundButton from '../ui/RoundButton.astro';
@@ -14,28 +20,123 @@ import ShareButtons from '../ui/ShareButtons.astro';
 
 interface Props {
   showIntro?: boolean;
-  showPinned?: boolean;
 }
 
-const { showIntro = false, showPinned = true } = Astro.props;
-const pinned = showPinned ? await getPinned() : undefined;
+const { showIntro = false } = Astro.props;
+const path = Astro.url.pathname;
+const { pinned, photo, topics, books } = await getHighlights();
+const showTopics = topics.length > 0 && path !== '/topics/';
+const showBooks = books.length > 0 && path !== '/books/';
+
+const tileColours = ['bg-zune', 'bg-accent', 'bg-accent-deep', 'bg-accent-warm'];
+const firstLetter = (title: string) => [...title.replace(/^(the|a|an)\s+/i, '')][0]?.toUpperCase();
+const heading = 'mb-3 text-panel font-light tracking-title';
 ---
 
-<div class="grid gap-10 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-1 lg:gap-12">
+{/* Panels flow down two columns on tablets (columns), so a tall one never leaves a gap beside a short one. */}
+<div class="sm:columns-2 sm:gap-x-12 lg:columns-1 [&>*]:mb-10 [&>*]:break-inside-avoid lg:[&>*]:mb-12 [&>*:last-child]:mb-0">
   {showIntro && (
     <p class="text-lede leading-[1.45] font-light text-body before:mb-3 before:block before:h-0.75 before:w-7 before:bg-accent">
       {SITE.intro}
     </p>
   )}
   <SearchForm />
+
   {pinned && (
     <section aria-labelledby="rail-pinned">
-      <h2 id="rail-pinned" class="mb-3 text-panel font-light tracking-title">
+      <h2 id="rail-pinned" class={heading}>
         pinned
       </h2>
       <PinnedCard post={pinned} />
     </section>
   )}
+
+  {photo?.data.cover && (
+    <section aria-labelledby="rail-photos">
+      <h2 id="rail-photos" class:list={[heading, 'text-muted']}>
+        photos
+      </h2>
+      <a class="tilt block aspect-[16/10] overflow-hidden bg-tile" href={postUrl(photo)}>
+        <Image
+          class="size-full object-cover"
+          src={photo.data.cover}
+          alt={photo.data.coverAlt ?? ''}
+          width={680}
+          widths={[340, 680]}
+          sizes="(min-width: 90rem) 21rem, (min-width: 64rem) 17.5rem, (min-width: 40rem) 45vw, calc(100vw - 2rem)"
+        />
+      </a>
+    </section>
+  )}
+
+  {showTopics && (
+    <section aria-labelledby="rail-topics">
+      <h2 id="rail-topics" class:list={[heading, 'text-muted']}>
+        <a class="-my-1.5 inline-block py-1.5 hover:text-fg hover:no-underline" href="/topics/">
+          topics
+        </a>
+      </h2>
+      <ul class="grid grid-cols-2 gap-2">
+        {topics.map((topic, i) => (
+          <li>
+            <a
+              class:list={[
+                'tilt flex h-28 flex-col justify-between p-3 hover:no-underline hover:outline-2 hover:-outline-offset-2 hover:outline-accent-text',
+                tileColours[i],
+              ]}
+              href={tagUrl(topic.name)}
+            >
+              <span class="text-label font-semibold">
+                {topic.posts.length} {topic.posts.length === 1 ? 'post' : 'posts'}
+              </span>
+              <span class="truncate text-subhead font-light">#{topic.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {showBooks && (
+    <section aria-labelledby="rail-reading">
+      <h2 id="rail-reading" class:list={[heading, 'text-muted']}>
+        <a class="-my-1.5 inline-block py-1.5 hover:text-fg hover:no-underline" href="/books/">
+          reading
+        </a>
+      </h2>
+      <ul class="grid grid-cols-2 gap-3">
+        {books.map(({ data }, i) => (
+          <li>
+            <a class="tilt block hover:no-underline" href="/books/">
+              {data.cover ? (
+                <Image
+                  class="block aspect-book w-full bg-tile object-cover"
+                  src={data.cover}
+                  alt=""
+                  width={280}
+                  height={420}
+                  widths={[140, 280]}
+                  sizes="(min-width: 90rem) 10rem, (min-width: 64rem) 8rem, 30vw"
+                />
+              ) : (
+                <span
+                  class:list={[
+                    'grid aspect-book w-full place-items-center text-[3.5rem] font-thin',
+                    i ? 'bg-raised text-muted' : 'bg-zune',
+                  ]}
+                  aria-hidden="true"
+                >
+                  {firstLetter(data.title)}
+                </span>
+              )}
+              <span class="mt-2 line-clamp-2 block text-small leading-snug font-semibold">{data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   <div class="flex flex-col items-start gap-6">
     <RoundButton href="/rss.xml" icon="rss" text="subscribe with RSS" />
     <ShareButtons />

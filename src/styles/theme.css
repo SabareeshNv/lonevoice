@@ -104,17 +104,11 @@
     color-scheme: dark;
     --width-page: 90rem; /* 1440 px: content is at most 1280 px wide inside the xl gutters */
     --size-touch: 2.75rem; /* 44 px: the smallest tap target */
-    /* The homepage band: each panel's width and height, and the space below the band. */
-    --size-panel-w: min(18.75rem, 80vw);
-    --size-panel-h: 13.75rem;
-    --space-band: 3rem;
   }
 
   @media (min-width: 40rem) {
     :root {
       --spacing-gutter: 1.5rem;
-      --size-panel-w: 20rem;
-      --size-panel-h: 15rem;
     }
   }
 
@@ -129,18 +123,12 @@
     :root {
       --spacing-gutter: 3rem;
       --aspect-card: 2 / 1;
-      --size-panel-w: 17.5rem;
-      --size-panel-h: 14rem;
-      --space-band: 4rem;
     }
   }
 
   @media (min-width: 90rem) {
     :root {
       --spacing-gutter: 5rem;
-      --size-panel-w: 23.75rem;
-      --size-panel-h: 16.25rem;
-      --space-band: 5rem;
     }
   }
 }

@@ -255,11 +255,6 @@
   padding-inline: var(--spacing-gutter);
 }
 
-/* A full-width row (the homepage band) whose content starts where the page's content starts. */
-@utility wrap-start {
-  padding-inline-start: max(var(--spacing-gutter), calc((100% - var(--width-page)) / 2 + var(--spacing-gutter)));
-}
-
 /* Press feedback, like a Windows Phone tile: it shrinks a little while held down. */
 @utility tilt {
   transition-property: scale;

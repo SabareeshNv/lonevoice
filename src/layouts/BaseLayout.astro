@@ -23,11 +23,9 @@ interface Props extends SeoProps {
   header?: 'home' | 'page';
   /** The giant faint word behind the header that names the page. */
   word: string;
-  /** Moves the rail down on wide screens (a CSS length), to start below the homepage band. */
-  railOffset?: string;
 }
 
-const { header = 'page', word, railOffset, ...seo } = Astro.props;
+const { header = 'page', word, ...seo } = Astro.props;
 const hasRail = Astro.slots.has('rail');
 ---
 
@@ -53,8 +51,7 @@ const hasRail = Astro.slots.has('rail');
       </main>
       {hasRail && (
         <aside
-          class="mt-16 border-t border-line pt-10 lg:mt-(--rail-offset) lg:border-0 lg:pt-0"
-          style={`--rail-offset: ${railOffset ?? '0px'}`}
+          class="mt-16 border-t border-line pt-10 lg:mt-0 lg:border-0 lg:pt-0"
           aria-label={`More from ${SITE.title}`}
         >
           <slot name="rail" />

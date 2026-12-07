@@ -41,7 +41,7 @@ coverAlt: Layered hills at dusk. # required when there is a cover
 tags: [meta, astro]
 link: https://example.com/article # a page the post is about → link card
 linkTitle: The article's title # optional; otherwise the site address shows
-pinned: true # shown on the homepage band and in the side column
+pinned: true # shown on the pinned card in the side column
 updated: 2026-12-01 # when meaningfully edited
 draft: true # only visible in `npm run dev`
 ---
@@ -83,16 +83,16 @@ Saving on the `main` branch publishes the post in about a minute. Use the **Draf
 
 ## Pages
 
-| Address                                           | Page                                                                            |
-| ------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `/`                                               | The band (pinned, photos, topics, reading), then the latest posts (`/page/2/`…) |
-| `/posts/`                                         | Every post by year and month, 20 per page (`/posts/page/2/`…)                   |
-| `/posts/<name>/`                                  | One post, with the older and newer posts                                        |
-| `/topics/`, `/topics/<tag>/`                      | Every tag as a tile; the posts with one tag                                     |
-| `/books/`                                         | Books being read now, then books read by year (`src/content/books.yaml`)        |
-| `/search/?q=…`                                    | Search                                                                          |
-| `/about/`, `/content-policy/`, `/privacy-policy/` | About the blog and the policies                                                 |
-| `/rss.xml`                                        | RSS feed: full posts, with covers and links                                     |
+| Address                                           | Page                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `/`                                               | The latest posts (`/page/2/`…), with the side column                     |
+| `/posts/`                                         | Every post by year and month, 20 per page (`/posts/page/2/`…)            |
+| `/posts/<name>/`                                  | One post, with the older and newer posts                                 |
+| `/topics/`, `/topics/<tag>/`                      | Every tag as a tile; the posts with one tag                              |
+| `/books/`                                         | Books being read now, then books read by year (`src/content/books.yaml`) |
+| `/search/?q=…`                                    | Search                                                                   |
+| `/about/`, `/content-policy/`, `/privacy-policy/` | About the blog and the policies                                          |
+| `/rss.xml`                                        | RSS feed: full posts, with covers and links                              |
 
 ## Changing things
 
@@ -114,11 +114,11 @@ src/
     theme.css             design tokens = the Tailwind theme (five breakpoints, colours, sizes)
     global.css            Tailwind, base styles, .prose, custom utilities
     transitions.css       page-change and scroll motion
-  lib/                    posts, dates, pagination, SEO, band, books, image sizes
+  lib/                    posts, dates, pagination, SEO, highlights, books, image sizes
   layouts/                BaseLayout (every page), PageLayout (About, policies)
   components/
     layout/               head, header with panorama word, pivot menu, footer, side column
-    home/                 the homepage band and listing
+    home/                 the homepage listing
     post/                 timeline card, date, link card, pinned card, cover flight
     lists/                posts list, year headings
     ui/                   round button, share buttons, search form, tags, pagination, icons
