@@ -3,15 +3,14 @@
  * The side column ("rail"): beside the posts from laptop size up (lg), below them on
  * smaller screens (flowing down two columns from sm). Holds, in order: the intro line (homepage page 1
  * only), search, then the highlights, each only when it has something: pinned (the pinned
- * post), photos (the newest picture), topics (the four most used) and reading (the books
- * being read now); and last RSS with the share buttons.
+ * post), topics (the four most used) and reading (only the books being read now); and last RSS with the share buttons.
  *
  * Topics are left out on the topics page and reading on the books page, where they would
  * only repeat the page. The data comes from getHighlights() (src/lib/highlights.ts).
  */
 import { Image } from 'astro:assets';
 import { getHighlights } from '@/lib/highlights';
-import { postUrl, tagUrl } from '@/lib/posts';
+import { tagUrl } from '@/lib/posts';
 import { SITE } from '@/site.config';
 import PinnedCard from '../post/PinnedCard.astro';
 import RoundButton from '../ui/RoundButton.astro';
@@ -24,7 +23,7 @@ interface Props {
 
 const { showIntro = false } = Astro.props;
 const path = Astro.url.pathname;
-const { pinned, photo, topics, books } = await getHighlights();
+const { pinned, topics, books } = await getHighlights();
 const showTopics = topics.length > 0 && path !== '/topics/';
 const showBooks = books.length > 0 && path !== '/books/';
 
@@ -48,24 +47,6 @@ const heading = 'mb-3 text-panel font-light tracking-title';
         pinned
       </h2>
       <PinnedCard post={pinned} />
-    </section>
-  )}
-
-  {photo?.data.cover && (
-    <section aria-labelledby="rail-photos">
-      <h2 id="rail-photos" class:list={[heading, 'text-muted']}>
-        photos
-      </h2>
-      <a class="tilt block aspect-[16/10] overflow-hidden bg-tile" href={postUrl(photo)}>
-        <Image
-          class="size-full object-cover"
-          src={photo.data.cover}
-          alt={photo.data.coverAlt ?? ''}
-          width={680}
-          widths={[340, 680]}
-          sizes="(min-width: 90rem) 21rem, (min-width: 64rem) 17.5rem, (min-width: 40rem) 45vw, calc(100vw - 2rem)"
-        />
-      </a>
     </section>
   )}
 
